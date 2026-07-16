@@ -1,0 +1,57 @@
+{
+  "model_path": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\fire_smoke_yolo11n.pt",
+  "base_model": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\yolo11n.pt",
+  "dataset_yaml": "D:\\Codex\\work\\fire_smoke_ai5g_clean\\ai5g_data.yaml",
+  "dataset_source": "https://github.com/gaia-solutions-on-demand/DFireDataset",
+  "dataset_license": "CC0-1.0",
+  "source_dataset_root": "D:\\Codex\\work\\fire_smoke",
+  "cleaned_dataset_root": "D:\\Codex\\work\\fire_smoke_ai5g_clean",
+  "label_cleaning": {
+    "source_yaml": "D:\\Codex\\work\\fire_smoke\\data.yaml",
+    "source_dataset_root": "D:\\Codex\\work\\fire_smoke",
+    "clean_dataset_root": "D:\\Codex\\work\\fire_smoke_ai5g_clean",
+    "clean_yaml": "D:\\Codex\\work\\fire_smoke_ai5g_clean\\data.yaml",
+    "images_copied": 21527,
+    "label_rows_retained": 26531,
+    "label_rows_dropped": 26,
+    "label_rows_clipped": 371,
+    "drop_fraction": 0.0009790262454343487,
+    "max_drop_fraction": 0.005,
+    "raw_data_modified": false,
+    "image_isolation": "Images are copied, not hard-linked, because training libraries may repair JPEG end markers in place.",
+    "policy": "Invalid zero/non-numeric/out-of-range boxes are dropped; valid YOLO boxes extending beyond image bounds are clipped to [0, 1]."
+  },
+  "evaluation_split": "test",
+  "precision": 0.4756079746218908,
+  "recall": 0.4655194005385237,
+  "map50": 0.42952371431621356,
+  "map50_95": 0.1872426455931724,
+  "per_class": {
+    "smoke": {
+      "precision": 0.5391314416716662,
+      "recall": 0.43277611865870136,
+      "map50": 0.4443634913763257,
+      "map50_95": 0.19817144726268565
+    },
+    "fire": {
+      "precision": 0.41208450757211545,
+      "recall": 0.4982626824183461,
+      "map50": 0.4146839372561014,
+      "map50_95": 0.1763138439236592
+    }
+  },
+  "epochs_requested": 50,
+  "epochs_completed": 4,
+  "time_limit_hours": 1.0,
+  "image_size": 640,
+  "batch": 8,
+  "workers": 0,
+  "audit_reused": true,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "run_directory": "C:\\Users\\LEGION\\Desktop\\AI_5G\\runs\\fire_smoke\\fire_smoke_yolo11n",
+  "training_status": "checkpoint_finalized_after_interruption",
+  "interruption_reason": "Host RAM and page-file pressure interrupted augmentation near the end of epoch 5; the best validated checkpoint from 4 completed epochs was retained.",
+  "trained_at": "2026-07-16T15:29:17.871433+08:00",
+  "site_validation_status": "not_started",
+  "scientific_note": "Metrics are from the public D-Fire split. They must not be presented as equipment-room performance until site-specific external validation exists."
+}

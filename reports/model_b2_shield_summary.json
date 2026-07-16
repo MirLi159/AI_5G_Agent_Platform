@@ -1,0 +1,233 @@
+{
+  "model_key": "model_b2",
+  "model_name": "SHIELD official r0 LSTM",
+  "dataset_kind": "shield",
+  "dataset_name": "SHIELD Dataset v1",
+  "rows": 649,
+  "ml_anomaly_count": 175,
+  "ml_anomaly_rate": 0.269646,
+  "fused_anomaly_count": 175,
+  "fused_anomaly_rate": 0.269646,
+  "operational_anomaly_count": 175,
+  "operational_anomaly_rate": 0.269646,
+  "fault_counts": {
+    "jamming": 175
+  },
+  "fault_types": [
+    "jamming"
+  ],
+  "top_anomalies": [
+    {
+      "timestamp": "2024-09-11T14:50:07.730",
+      "ml_anomaly_score": 0.7166209817,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:51:47.730",
+      "ml_anomaly_score": 0.7161098123,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:51:48.730",
+      "ml_anomaly_score": 0.7149421573,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:51:07.730",
+      "ml_anomaly_score": 0.7136378288,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:53:28.730",
+      "ml_anomaly_score": 0.7127578855,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:50:08.730",
+      "ml_anomaly_score": 0.7109268904,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:53:29.730",
+      "ml_anomaly_score": 0.7105733156,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:58:38.730",
+      "ml_anomaly_score": 0.7105408311,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:54:50.730",
+      "ml_anomaly_score": 0.7100530267,
+      "predicted_fault_type": "jamming"
+    },
+    {
+      "timestamp": "2024-09-11T14:54:49.730",
+      "ml_anomaly_score": 0.7098365426,
+      "predicted_fault_type": "jamming"
+    }
+  ],
+  "threshold": 0.5,
+  "operational_persistence": {
+    "window": 5,
+    "required": 3,
+    "policy": "descriptive k-of-n aggregation; not label-optimized"
+  },
+  "raw_events": {
+    "event_count": 8,
+    "median_event_duration_seconds": 15.5,
+    "maximum_event_duration_seconds": 33.0
+  },
+  "operational_events": {
+    "event_count": 8,
+    "median_event_duration_seconds": 15.5,
+    "maximum_event_duration_seconds": 33.0
+  },
+  "score_quantiles": {
+    "0.05": 0.23143823444843292,
+    "0.25": 0.46188902854919434,
+    "0.5": 0.4619111716747284,
+    "0.75": 0.5243382453918457,
+    "0.95": 0.698444414138794
+  },
+  "near_threshold_fraction": 0.674884437596302,
+  "input_quality": {
+    "maximum_abs_robust_z": 16391.0625,
+    "mean_extreme_feature_fraction": 0.5018233179250128,
+    "extreme_definition": "absolute official RobustScaler value > 10"
+  },
+  "inference_device": "cuda",
+  "has_ground_truth_labels": false,
+  "scientific_note": "The official SHIELD r0 pretrained LSTM is used for inference. The released fused CSV has no row-level labels, so Accuracy/F1 are not reported.",
+  "model_origin": "official pretrained r0 artifact; not trained by this project",
+  "metadata": {
+    "model_key": "model_b2",
+    "model_name": "SHIELD official r0 LSTM",
+    "task": "binary 5G jamming detection",
+    "architecture": "2-layer LSTM, hidden size 50, dropout 0.4, sigmoid",
+    "input_shape": [
+      "batch",
+      10,
+      60
+    ],
+    "preprocessing": "official RobustScaler center/scale",
+    "threshold": 0.5,
+    "official_artifact_root": "D:\\Codex\\work\\MLSysOps_Android_JD\\models\\pretrained\\r0",
+    "source_repository": "https://github.com/jxu96/MLSysOps_Android_JD",
+    "model_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b2_shield_lstm.pth",
+    "scaler_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b2_shield_scaler.npz",
+    "has_ground_truth_labels_in_released_csv": false
+  },
+  "data_quality_report": {
+    "dataset": "SHIELD Dataset v1",
+    "source_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\shield\\SHIELD_Dataset_v1\\data\\processed\\fused_data.csv",
+    "source_rows": 658,
+    "clean_rows": 658,
+    "invalid_timestamp_rows": 0,
+    "duplicate_timestamp_rows": 0,
+    "missing_values_before_interpolation": 0,
+    "missing_values_after_interpolation": 0,
+    "median_sampling_interval_seconds": 1.0,
+    "maximum_sampling_interval_seconds": 1.0,
+    "sampling_gaps_over_2_seconds": 0,
+    "feature_count": 60,
+    "start": "2024-09-11T14:49:46.730000",
+    "end": "2024-09-11T15:00:43.730000",
+    "sampling_frequency": "approximately 1 Hz",
+    "window_size": 10,
+    "has_ground_truth_labels": false,
+    "task": "binary 5G jamming inference with the official pretrained r0 LSTM",
+    "device_scope": "OnePlus Nord 2T 5G physical testbed traces",
+    "limitation": "The released fused CSV has no row-level labels. It can demonstrate official-model inference, but cannot independently produce Accuracy/F1."
+  },
+  "prediction_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b2_shield_predictions.csv",
+  "label_audit": {
+    "dataset_root": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\shield\\SHIELD_Dataset_v1",
+    "source_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\shield\\SHIELD_Dataset_v1\\data\\processed\\fused_data.csv",
+    "inspected_file_count": 3,
+    "inspected_files": [
+      {
+        "path": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\shield\\SHIELD_Dataset_v1\\config\\1plus-nord2t.yaml",
+        "size_bytes": 1591
+      },
+      {
+        "path": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\shield\\SHIELD_Dataset_v1\\data\\processed\\fused_data.csv",
+        "size_bytes": 551307,
+        "columns": [
+          "timestep",
+          "ssRsrp_mean",
+          "ssRsrp_max",
+          "ssRsrp_min",
+          "ssRsrp_std",
+          "ssRsrp_amplitude",
+          "ssRsrq_mean",
+          "ssRsrq_max",
+          "ssRsrq_min",
+          "ssRsrq_std",
+          "ssRsrq_amplitude",
+          "ssSinr_mean",
+          "ssSinr_max",
+          "ssSinr_min",
+          "ssSinr_std",
+          "ssSinr_amplitude",
+          "ecsq_idx0_mean",
+          "ecsq_idx0_max",
+          "ecsq_idx0_min",
+          "ecsq_idx0_std",
+          "ecsq_idx0_amplitude",
+          "ecsq_idx1_mean",
+          "ecsq_idx1_max",
+          "ecsq_idx1_min",
+          "ecsq_idx1_std",
+          "ecsq_idx1_amplitude",
+          "ecsq_idx2_mean",
+          "ecsq_idx2_max",
+          "ecsq_idx2_min",
+          "ecsq_idx2_std",
+          "ecsq_idx2_amplitude",
+          "ecsq_idx5_mean",
+          "ecsq_idx5_max",
+          "ecsq_idx5_min",
+          "ecsq_idx5_std",
+          "ecsq_idx5_amplitude",
+          "ecsq_idx6_mean",
+          "ecsq_idx6_max",
+          "ecsq_idx6_min",
+          "ecsq_idx6_std",
+          "ecsq_idx6_amplitude",
+          "ecsq_idx8_mean",
+          "ecsq_idx8_max",
+          "ecsq_idx8_min",
+          "ecsq_idx8_std",
+          "ecsq_idx8_amplitude",
+          "thermal_idx3_mean",
+          "thermal_idx3_max",
+          "thermal_idx3_min",
+          "thermal_idx3_std",
+          "thermal_idx3_amplitude",
+          "thermal_idx5_mean",
+          "thermal_idx5_max",
+          "thermal_idx5_min",
+          "thermal_idx5_std",
+          "thermal_idx5_amplitude",
+          "erftx_idx9_mean",
+          "erftx_idx9_max",
+          "erftx_idx9_min",
+          "erftx_idx9_std",
+          "erftx_idx9_amplitude"
+        ]
+      },
+      {
+        "path": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\shield\\SHIELD_Dataset_v1\\data\\raw\\replay.log",
+        "size_bytes": 3333075
+      }
+    ],
+    "candidate_label_artifacts": [],
+    "has_usable_ground_truth_candidate": false,
+    "label_policy": "No pseudo-labeling from model predictions. If a real attack schedule is later found, align it by experiment session and timestamp before metrics.",
+    "conclusion": "No row/window ground-truth label column or attack schedule was found in the locally released SHIELD dataset. The official LSTM output cannot be used as its own label, so F1 remains scientifically unavailable."
+  },
+  "label_audit_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b2_label_audit.json",
+  "threshold_sensitivity_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b2_threshold_sensitivity.csv"
+}

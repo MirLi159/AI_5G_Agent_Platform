@@ -1,0 +1,78 @@
+{
+  "quality": {
+    "width": 810,
+    "height": 1080,
+    "brightness": 116.43,
+    "blur_score": 3619.17,
+    "quality_flags": [],
+    "suitable_for_detection": true
+  },
+  "model_path": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\yolo11n.pt",
+  "model_scope": "generic_coco",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "confidence_threshold": 0.35,
+  "detection_count": 5,
+  "observed_classes": [
+    "bus",
+    "person"
+  ],
+  "detections": [
+    {
+      "class_id": 5,
+      "class_name": "bus",
+      "confidence": 0.9403,
+      "bbox_xyxy": [
+        3.8,
+        229.4,
+        796.2,
+        728.4
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "person",
+      "confidence": 0.8882,
+      "bbox_xyxy": [
+        671.0,
+        394.8,
+        809.8,
+        878.7
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "person",
+      "confidence": 0.8783,
+      "bbox_xyxy": [
+        47.4,
+        399.6,
+        239.3,
+        904.2
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "person",
+      "confidence": 0.8558,
+      "bbox_xyxy": [
+        223.1,
+        408.7,
+        344.5,
+        860.4
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "person",
+      "confidence": 0.6218,
+      "bbox_xyxy": [
+        0.0,
+        556.1,
+        68.9,
+        872.4
+      ]
+    }
+  ],
+  "domain_alerts": [],
+  "inference_ms": 52.54
+}

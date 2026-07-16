@@ -1,0 +1,14 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "git.path": "D:\\Git\\Git\\cmd\\git.exe",
+  "git.enabled": true,
+  "git.autofetch": true,
+  "code-runner.runInTerminal": true,
+  "code-runner.executorMap": {
+    "python": "\"${workspaceFolder}\\.venv\\Scripts\\python.exe\" -u"
+  },
+  "terminal.integrated.env.windows": {
+    "PATH": "D:\\Git\\Git\\cmd;D:\\Python3145;D:\\Python3145\\Scripts;${env:PATH}"
+  }
+}

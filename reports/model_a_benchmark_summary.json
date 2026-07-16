@@ -1,0 +1,47 @@
+{
+  "analysis": "Model A unsupervised baseline comparison",
+  "dataset": "Dataset_03_NR_3500",
+  "source_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\live_pm_03\\Dataset_03\\Baseband_03\\Dataset_03_NR_3500.csv",
+  "features": [
+    "radio_unit_energy_consumption",
+    "baseband_energy_consumption",
+    "max_active_users_dl",
+    "max_active_users_ul",
+    "data_volume_dl",
+    "data_volume_ul",
+    "max_rrc_users",
+    "rb_utilization",
+    "cqi_rank_1",
+    "cqi_rank_2",
+    "cqi_rank_3",
+    "cqi_rank_4",
+    "rrc_users",
+    "active_users_ul",
+    "active_users_dl",
+    "mimo_rank_dl"
+  ],
+  "training_rows": 100000,
+  "split_policy": "elapsed-time 70/15/15; no random row split",
+  "threshold_policy": "Each model uses its own 98th percentile chronological-training score; validation and test data do not tune thresholds.",
+  "rows": 2213361,
+  "triple_anomaly_intersection": 15626,
+  "top_k": 1000,
+  "resources": {
+    "chunk_size": 100000,
+    "full_pipeline_peak_rss_delta_mb": 291.46484375,
+    "autoencoder_inference_peak_gpu_mb": 17.7880859375,
+    "autoencoder_device": "cuda"
+  },
+  "has_ground_truth_labels": false,
+  "scientific_boundary": "商用 KPI 数据没有已确认故障标签。当前只能比较异常率、候选重合、时间稳定性和运行效率，不能据此判断哪个模型更准确。只有获得独立人工复核标签后，才会开放 Precision、Recall 和 F1。",
+  "outputs": {
+    "model_metrics": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_benchmark_metrics.csv",
+    "overlap": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_benchmark_overlap.csv",
+    "daily": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_benchmark_daily.csv",
+    "training_history": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_autoencoder_training.csv",
+    "scores": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_benchmark_scores.csv.gz",
+    "report": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_benchmark.md",
+    "robust_model": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_a_robust_zscore.joblib",
+    "autoencoder_model": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_a_autoencoder.pt"
+  }
+}

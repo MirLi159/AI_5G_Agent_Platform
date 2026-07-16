@@ -1,0 +1,15 @@
+{
+  "source_yaml": "D:\\Codex\\work\\fire_smoke\\data.yaml",
+  "source_dataset_root": "D:\\Codex\\work\\fire_smoke",
+  "clean_dataset_root": "D:\\Codex\\work\\fire_smoke_ai5g_clean",
+  "clean_yaml": "D:\\Codex\\work\\fire_smoke_ai5g_clean\\data.yaml",
+  "images_copied": 21527,
+  "label_rows_retained": 26531,
+  "label_rows_dropped": 26,
+  "label_rows_clipped": 371,
+  "drop_fraction": 0.0009790262454343487,
+  "max_drop_fraction": 0.005,
+  "raw_data_modified": false,
+  "image_isolation": "Images are copied, not hard-linked, because training libraries may repair JPEG end markers in place.",
+  "policy": "Invalid zero/non-numeric/out-of-range boxes are dropped; valid YOLO boxes extending beyond image bounds are clipped to [0, 1]."
+}

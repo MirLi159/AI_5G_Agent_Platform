@@ -1,0 +1,7 @@
+scope,model_a,model_b,intersection,union,jaccard,agreement_rate,top_k
+all_flagged_candidates,isolation_forest,robust_zscore,30594,78539,0.38953895516876963,0.9783383731799739,
+top_score_candidates,isolation_forest,robust_zscore,350,1650,0.21212121212121213,,1000
+all_flagged_candidates,isolation_forest,autoencoder,22846,81236,0.28122999655325226,0.9736193056622937,
+top_score_candidates,isolation_forest,autoencoder,308,1692,0.18203309692671396,,1000
+all_flagged_candidates,robust_zscore,autoencoder,30958,73873,0.4190705670542688,0.9806109351343951,
+top_score_candidates,robust_zscore,autoencoder,82,1918,0.04275286757038582,,1000

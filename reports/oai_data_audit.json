@@ -1,0 +1,14 @@
+{
+  "source_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\data\\external\\oai_ran_kpm\\OAI_RAN_KPM_dataset-main\\20250321_11.17.57_KPM_vs_iper3_1000ms_05_weeks.xlsx",
+  "source_doi": "10.5281/zenodo.17935683",
+  "license": "CC BY 4.0",
+  "rows": 1138,
+  "ue_count": 1,
+  "start": "2025-03-21T09:29:57.862580",
+  "end": "2025-03-21T09:48:54.861330",
+  "duration_seconds": 1136.99875,
+  "median_interval_seconds": 1.0,
+  "missing_values": 0,
+  "duplicate_rows": 0,
+  "has_fault_labels": false
+}

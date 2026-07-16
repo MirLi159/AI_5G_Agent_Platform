@@ -1,0 +1,13 @@
+{
+  "true_events": 605,
+  "predicted_events": 1763,
+  "matched_true_events": 378,
+  "matched_predicted_events": 438,
+  "false_alarm_events": 1325,
+  "event_precision": 0.24844015882019285,
+  "event_recall": 0.6247933884297521,
+  "event_f1": 0.3555149000863213,
+  "false_alarms_per_hour": 213.76502124081776,
+  "median_detection_delay_seconds": 0.0,
+  "observed_hours": 6.198394818333335
+}

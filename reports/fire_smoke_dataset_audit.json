@@ -1,0 +1,128 @@
+{
+  "dataset": "D-Fire fire and smoke object detection",
+  "source": "https://github.com/gaia-solutions-on-demand/DFireDataset",
+  "license": "CC0-1.0",
+  "yaml_path": "D:\\Codex\\work\\fire_smoke_ai5g_clean\\data.yaml",
+  "dataset_root": "D:\\Codex\\work\\fire_smoke_ai5g_clean",
+  "configured_dataset_root": "D:\\Codex\\work\\fire_smoke_ai5g_clean",
+  "dataset_path_rebased": false,
+  "audited_at": "2026-07-16T15:36:09.644326+08:00",
+  "class_names": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "required_classes_missing": [],
+  "splits": {
+    "train": {
+      "images": 14122,
+      "labelled_images": 7664,
+      "negative_images": 6458,
+      "missing_label_files": 0,
+      "empty_label_files": 6458,
+      "bounding_boxes": {
+        "smoke": 7788,
+        "fire": 9631
+      },
+      "invalid_label_rows": 0,
+      "out_of_frame_box_rows": 0,
+      "unreadable_images": 0,
+      "jpeg_end_marker_missing": 41
+    },
+    "val": {
+      "images": 3099,
+      "labelled_images": 1724,
+      "negative_images": 1375,
+      "missing_label_files": 0,
+      "empty_label_files": 1375,
+      "bounding_boxes": {
+        "smoke": 1755,
+        "fire": 2176
+      },
+      "invalid_label_rows": 0,
+      "out_of_frame_box_rows": 0,
+      "unreadable_images": 0,
+      "jpeg_end_marker_missing": 3
+    },
+    "test": {
+      "images": 4306,
+      "labelled_images": 2298,
+      "negative_images": 2008,
+      "missing_label_files": 0,
+      "empty_label_files": 2008,
+      "bounding_boxes": {
+        "smoke": 2303,
+        "fire": 2878
+      },
+      "invalid_label_rows": 0,
+      "out_of_frame_box_rows": 0,
+      "unreadable_images": 0,
+      "jpeg_end_marker_missing": 10
+    }
+  },
+  "filename_overlap": {
+    "train_val": {
+      "count": 0,
+      "examples": []
+    },
+    "train_test": {
+      "count": 0,
+      "examples": []
+    },
+    "val_test": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "content_hash_overlap": {
+    "train_val": {
+      "count": 0,
+      "examples": []
+    },
+    "train_test": {
+      "count": 0,
+      "examples": []
+    },
+    "val_test": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "invalid_label_rows": 0,
+  "out_of_frame_box_rows": 0,
+  "unreadable_images": 0,
+  "jpeg_end_marker_missing": 54,
+  "issue_examples": [],
+  "warning_examples": [
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB02848.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB03687.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB03688.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB03689.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB03690.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB03691.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB03692.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB03693.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB04030.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB04238.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB04649.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB04978.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB06045.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB06157.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB06158.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB06407.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB06925.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07187.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07324.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07417.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07418.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07419.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07420.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07422.jpg",
+    "missing JPEG EOI marker: D:\\Codex\\work\\fire_smoke_ai5g_clean\\data\\train\\images\\WEB07423.jpg"
+  ],
+  "quality_status": "pass",
+  "quality_warnings": [
+    "Some decodable JPEGs lack an end marker; training may repair only the isolated derived copies."
+  ],
+  "negative_image_policy": "Missing or empty label files are treated as deliberate background images, not discarded as annotation errors.",
+  "deployment_boundary": "A public-dataset score does not establish accuracy on a specific equipment room camera. Site images and alarm-linked labels remain required."
+}

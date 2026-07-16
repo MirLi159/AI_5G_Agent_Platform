@@ -1,0 +1,17 @@
+actual,predicted,count
+platform,platform,0
+platform,radio,0
+platform,network,0
+platform,mixed,132
+radio,platform,0
+radio,radio,0
+radio,network,0
+radio,mixed,0
+network,platform,0
+network,radio,0
+network,network,0
+network,mixed,0
+mixed,platform,0
+mixed,radio,0
+mixed,network,0
+mixed,mixed,2080

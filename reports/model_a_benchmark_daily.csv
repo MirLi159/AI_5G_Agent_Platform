@@ -1,0 +1,259 @@
+date,split,rows,anomalies,model_key,model_name,anomaly_rate
+2025-08-31,train,288,0,autoencoder,Autoencoder,0.0
+2025-08-31,train,288,0,isolation_forest,Isolation Forest,0.0
+2025-08-31,train,288,0,robust_zscore,Robust Z-score,0.0
+2025-09-01,train,27411,418,autoencoder,Autoencoder,0.015249352449746453
+2025-09-01,train,27411,390,isolation_forest,Isolation Forest,0.014227864725839992
+2025-09-01,train,27411,249,robust_zscore,Robust Z-score,0.009083944401882456
+2025-09-02,train,27351,425,autoencoder,Autoencoder,0.01553873715769076
+2025-09-02,train,27351,393,isolation_forest,Isolation Forest,0.014368761654052868
+2025-09-02,train,27351,313,robust_zscore,Robust Z-score,0.011443822894958136
+2025-09-03,train,27321,458,autoencoder,Autoencoder,0.016763661652208925
+2025-09-03,train,27321,467,isolation_forest,Isolation Forest,0.01709307858423923
+2025-09-03,train,27321,355,robust_zscore,Robust Z-score,0.01299366787452875
+2025-09-04,train,27315,447,autoencoder,Autoencoder,0.016364634816035145
+2025-09-04,train,27315,503,isolation_forest,Isolation Forest,0.018414790408200623
+2025-09-04,train,27315,314,robust_zscore,Robust Z-score,0.011495515284642138
+2025-09-05,train,27312,504,autoencoder,Autoencoder,0.01845342706502636
+2025-09-05,train,27312,472,isolation_forest,Isolation Forest,0.017281780902167546
+2025-09-05,train,27312,375,robust_zscore,Robust Z-score,0.013730228471001757
+2025-09-06,train,27354,467,autoencoder,Autoencoder,0.017072457410250787
+2025-09-06,train,27354,401,isolation_forest,Isolation Forest,0.014659647583534401
+2025-09-06,train,27354,303,robust_zscore,Robust Z-score,0.01107699056810704
+2025-09-07,train,27318,428,autoencoder,Autoencoder,0.01566732557288235
+2025-09-07,train,27318,414,isolation_forest,Isolation Forest,0.015154842960685262
+2025-09-07,train,27318,320,robust_zscore,Robust Z-score,0.011713888278790541
+2025-09-08,train,27831,478,autoencoder,Autoencoder,0.017175092522726455
+2025-09-08,train,27831,494,isolation_forest,Isolation Forest,0.017749991017211024
+2025-09-08,train,27831,398,robust_zscore,Robust Z-score,0.014300600050303619
+2025-09-09,train,27936,419,autoencoder,Autoencoder,0.014998568155784651
+2025-09-09,train,27936,491,isolation_forest,Isolation Forest,0.017575887743413517
+2025-09-09,train,27936,377,robust_zscore,Robust Z-score,0.013495131729667813
+2025-09-10,train,27933,550,autoencoder,Autoencoder,0.019689972434038593
+2025-09-10,train,27933,565,isolation_forest,Isolation Forest,0.020226971682239647
+2025-09-10,train,27933,488,robust_zscore,Robust Z-score,0.01747037554147424
+2025-09-11,train,27886,504,autoencoder,Autoencoder,0.018073585311625905
+2025-09-11,train,27886,478,isolation_forest,Isolation Forest,0.017141217815391237
+2025-09-11,train,27886,367,robust_zscore,Robust Z-score,0.01316072581223553
+2025-09-12,train,27936,605,autoencoder,Autoencoder,0.02165664375715922
+2025-09-12,train,27936,476,isolation_forest,Isolation Forest,0.0170389461626575
+2025-09-12,train,27936,409,robust_zscore,Robust Z-score,0.014640607101947308
+2025-09-13,train,27936,469,autoencoder,Autoencoder,0.016788373424971362
+2025-09-13,train,27936,408,isolation_forest,Isolation Forest,0.014604810996563574
+2025-09-13,train,27936,360,robust_zscore,Robust Z-score,0.01288659793814433
+2025-09-14,train,27936,490,autoencoder,Autoencoder,0.017540091638029782
+2025-09-14,train,27936,465,isolation_forest,Isolation Forest,0.016645189003436426
+2025-09-14,train,27936,382,robust_zscore,Robust Z-score,0.013674112256586483
+2025-09-15,train,27936,490,autoencoder,Autoencoder,0.017540091638029782
+2025-09-15,train,27936,455,isolation_forest,Isolation Forest,0.016287227949599085
+2025-09-15,train,27936,378,robust_zscore,Robust Z-score,0.013530927835051547
+2025-09-16,train,27936,695,autoencoder,Autoencoder,0.024878293241695302
+2025-09-16,train,27936,577,isolation_forest,Isolation Forest,0.02065435280641466
+2025-09-16,train,27936,658,robust_zscore,Robust Z-score,0.023553837342497136
+2025-09-17,train,27936,658,autoencoder,Autoencoder,0.023553837342497136
+2025-09-17,train,27936,583,isolation_forest,Isolation Forest,0.020869129438717066
+2025-09-17,train,27936,645,robust_zscore,Robust Z-score,0.023088487972508592
+2025-09-18,train,27936,555,autoencoder,Autoencoder,0.019866838487972507
+2025-09-18,train,27936,598,isolation_forest,Isolation Forest,0.02140607101947308
+2025-09-18,train,27936,563,robust_zscore,Robust Z-score,0.020153207331042384
+2025-09-19,train,27936,468,autoencoder,Autoencoder,0.01675257731958763
+2025-09-19,train,27936,480,isolation_forest,Isolation Forest,0.01718213058419244
+2025-09-19,train,27936,369,robust_zscore,Robust Z-score,0.013208762886597938
+2025-09-20,train,27930,485,autoencoder,Autoencoder,0.01736484067311135
+2025-09-20,train,27930,439,isolation_forest,Isolation Forest,0.015717866093805943
+2025-09-20,train,27930,386,robust_zscore,Robust Z-score,0.013820264948084497
+2025-09-21,train,27936,482,autoencoder,Autoencoder,0.01725372279495991
+2025-09-21,train,27936,503,isolation_forest,Isolation Forest,0.018005441008018326
+2025-09-21,train,27936,451,robust_zscore,Robust Z-score,0.016144043528064148
+2025-09-22,train,27936,615,autoencoder,Autoencoder,0.022014604810996565
+2025-09-22,train,27936,605,isolation_forest,Isolation Forest,0.02165664375715922
+2025-09-22,train,27936,583,robust_zscore,Robust Z-score,0.020869129438717066
+2025-09-23,train,27936,581,autoencoder,Autoencoder,0.020797537227949598
+2025-09-23,train,27936,627,isolation_forest,Isolation Forest,0.022444158075601375
+2025-09-23,train,27936,630,robust_zscore,Robust Z-score,0.022551546391752577
+2025-09-24,train,27936,552,autoencoder,Autoencoder,0.019759450171821305
+2025-09-24,train,27936,677,isolation_forest,Isolation Forest,0.024233963344788088
+2025-09-24,train,27936,641,robust_zscore,Robust Z-score,0.022945303550973652
+2025-09-25,train,27936,581,autoencoder,Autoencoder,0.020797537227949598
+2025-09-25,train,27936,675,isolation_forest,Isolation Forest,0.02416237113402062
+2025-09-25,train,27936,692,robust_zscore,Robust Z-score,0.0247709049255441
+2025-09-26,train,27936,503,autoencoder,Autoencoder,0.018005441008018326
+2025-09-26,train,27936,597,isolation_forest,Isolation Forest,0.021370274914089347
+2025-09-26,train,27936,588,robust_zscore,Robust Z-score,0.02104810996563574
+2025-09-27,train,27936,584,autoencoder,Autoencoder,0.0209049255441008
+2025-09-27,train,27936,518,isolation_forest,Isolation Forest,0.01854238258877434
+2025-09-27,train,27936,497,robust_zscore,Robust Z-score,0.01779066437571592
+2025-09-28,train,27936,541,autoencoder,Autoencoder,0.01936569301260023
+2025-09-28,train,27936,550,isolation_forest,Isolation Forest,0.019687857961053837
+2025-09-28,train,27936,534,robust_zscore,Robust Z-score,0.01911512027491409
+2025-09-29,train,27936,555,autoencoder,Autoencoder,0.019866838487972507
+2025-09-29,train,27936,630,isolation_forest,Isolation Forest,0.022551546391752577
+2025-09-29,train,27936,648,robust_zscore,Robust Z-score,0.023195876288659795
+2025-09-30,train,27936,607,autoencoder,Autoencoder,0.02172823596792669
+2025-09-30,train,27936,762,isolation_forest,Isolation Forest,0.0272766323024055
+2025-09-30,train,27936,749,robust_zscore,Robust Z-score,0.02681128293241695
+2025-10-01,train,27933,690,autoencoder,Autoencoder,0.024701965417248416
+2025-10-01,train,27933,819,isolation_forest,Isolation Forest,0.02932015895177747
+2025-10-01,train,27933,755,robust_zscore,Robust Z-score,0.027028962159452975
+2025-10-02,train,27936,709,autoencoder,Autoencoder,0.025379438717067583
+2025-10-02,train,27936,759,isolation_forest,Isolation Forest,0.027169243986254296
+2025-10-02,train,27936,811,robust_zscore,Robust Z-score,0.029030641466208477
+2025-10-03,train,27936,538,autoencoder,Autoencoder,0.019258304696449027
+2025-10-03,train,27936,509,isolation_forest,Isolation Forest,0.018220217640320734
+2025-10-03,train,27936,508,robust_zscore,Robust Z-score,0.018184421534937
+2025-10-04,train,27936,556,autoencoder,Autoencoder,0.01990263459335624
+2025-10-04,train,27936,473,isolation_forest,Isolation Forest,0.0169315578465063
+2025-10-04,train,27936,478,robust_zscore,Robust Z-score,0.017110538373424973
+2025-10-05,train,27933,655,autoencoder,Autoencoder,0.02344896717144596
+2025-10-05,train,27933,677,isolation_forest,Isolation Forest,0.024236566068807502
+2025-10-05,train,27933,665,robust_zscore,Robust Z-score,0.023806966670246663
+2025-10-06,train,27936,627,autoencoder,Autoencoder,0.022444158075601375
+2025-10-06,train,27936,660,isolation_forest,Isolation Forest,0.023625429553264604
+2025-10-06,train,27936,713,robust_zscore,Robust Z-score,0.02552262313860252
+2025-10-07,train,27936,554,autoencoder,Autoencoder,0.019831042382588773
+2025-10-07,train,27936,650,isolation_forest,Isolation Forest,0.023267468499427263
+2025-10-07,train,27936,633,robust_zscore,Robust Z-score,0.02265893470790378
+2025-10-08,train,27936,656,autoencoder,Autoencoder,0.023482245131729668
+2025-10-08,train,27936,743,isolation_forest,Isolation Forest,0.026596506300114547
+2025-10-08,train,27936,751,robust_zscore,Robust Z-score,0.026882875143184423
+2025-10-09,train,27936,674,autoencoder,Autoencoder,0.024126575028636885
+2025-10-09,train,27936,707,isolation_forest,Isolation Forest,0.025307846506300115
+2025-10-09,train,27936,704,robust_zscore,Robust Z-score,0.025200458190148912
+2025-10-10,train,13492,298,autoencoder,Autoencoder,0.022087162763118885
+2025-10-10,train,13492,280,isolation_forest,Isolation Forest,0.020753038837829824
+2025-10-10,train,13492,235,robust_zscore,Robust Z-score,0.017417729024607174
+2025-10-11,train,14298,268,autoencoder,Autoencoder,0.01874388026297384
+2025-10-11,train,14298,265,isolation_forest,Isolation Forest,0.0185340607077913
+2025-10-11,train,14298,274,robust_zscore,Robust Z-score,0.01916351937333893
+2025-10-12,train,16512,276,autoencoder,Autoencoder,0.016715116279069766
+2025-10-12,train,16512,222,isolation_forest,Isolation Forest,0.013444767441860465
+2025-10-12,train,16512,253,robust_zscore,Robust Z-score,0.01532218992248062
+2025-10-13,train,16605,398,autoencoder,Autoencoder,0.023968684131285757
+2025-10-13,train,16605,351,isolation_forest,Isolation Forest,0.02113821138211382
+2025-10-13,train,16605,464,robust_zscore,Robust Z-score,0.02794339054501656
+2025-10-14,train,18003,341,autoencoder,Autoencoder,0.018941287563183914
+2025-10-14,train,18003,370,isolation_forest,Isolation Forest,0.020552130200522135
+2025-10-14,train,18003,449,robust_zscore,Robust Z-score,0.02494028772982281
+2025-10-15,train,18528,344,autoencoder,Autoencoder,0.018566493955094993
+2025-10-15,train,18528,422,isolation_forest,Isolation Forest,0.022776338514680482
+2025-10-15,train,18528,485,robust_zscore,Robust Z-score,0.026176597582037997
+2025-10-16,train,18528,300,autoencoder,Autoencoder,0.016191709844559584
+2025-10-16,train,18528,367,isolation_forest,Isolation Forest,0.019807858376511226
+2025-10-16,train,18528,372,robust_zscore,Robust Z-score,0.020077720207253884
+2025-10-17,train,20589,445,autoencoder,Autoencoder,0.02161348292777697
+2025-10-17,train,20589,372,isolation_forest,Isolation Forest,0.01806790033513041
+2025-10-17,train,20589,389,robust_zscore,Robust Z-score,0.018893583952596046
+2025-10-18,train,25593,453,autoencoder,Autoencoder,0.01770015238541789
+2025-10-18,train,25593,321,isolation_forest,Isolation Forest,0.012542492087680225
+2025-10-18,train,25593,298,robust_zscore,Robust Z-score,0.011643808853983511
+2025-10-19,train,26691,674,autoencoder,Autoencoder,0.025251957588700313
+2025-10-19,train,26691,543,isolation_forest,Isolation Forest,0.020343936158255593
+2025-10-19,train,26691,580,robust_zscore,Robust Z-score,0.02173017121876288
+2025-10-20,train,27615,614,autoencoder,Autoencoder,0.022234292956726416
+2025-10-20,train,27615,641,isolation_forest,Isolation Forest,0.02321202245156618
+2025-10-20,train,27615,663,robust_zscore,Robust Z-score,0.02400869092884302
+2025-10-21,train,27936,551,autoencoder,Autoencoder,0.01972365406643757
+2025-10-21,train,27936,645,isolation_forest,Isolation Forest,0.023088487972508592
+2025-10-21,train,27936,667,robust_zscore,Robust Z-score,0.023876002290950743
+2025-10-22,train,27974,574,autoencoder,Autoencoder,0.020519053406734825
+2025-10-22,train,27974,643,isolation_forest,Isolation Forest,0.022985629513119325
+2025-10-22,train,27974,744,robust_zscore,Robust Z-score,0.02659612497318939
+2025-10-23,train,28074,644,autoencoder,Autoencoder,0.02293937451022298
+2025-10-23,train,28074,697,isolation_forest,Isolation Forest,0.024827242288238228
+2025-10-23,train,28074,760,robust_zscore,Robust Z-score,0.02707131153380352
+2025-10-24,train,28128,531,autoencoder,Autoencoder,0.018877986348122867
+2025-10-24,train,28128,566,isolation_forest,Isolation Forest,0.020122298065984073
+2025-10-24,train,28128,554,robust_zscore,Robust Z-score,0.019695676905574517
+2025-10-25,train,28128,612,autoencoder,Autoencoder,0.021757679180887373
+2025-10-25,train,28128,557,isolation_forest,Isolation Forest,0.019802332195676904
+2025-10-25,train,28128,572,robust_zscore,Robust Z-score,0.02033560864618885
+2025-10-26,train,28128,574,autoencoder,Autoencoder,0.020406712172923776
+2025-10-26,train,28128,609,isolation_forest,Isolation Forest,0.021651023890784982
+2025-10-26,train,28128,603,robust_zscore,Robust Z-score,0.021437713310580205
+2025-10-27,train,28126,656,autoencoder,Autoencoder,0.023323615160349854
+2025-10-27,train,28126,786,isolation_forest,Isolation Forest,0.02794567304273626
+2025-10-27,train,28126,783,robust_zscore,Robust Z-score,0.027839010168527342
+2025-10-28,train,28128,784,autoencoder,Autoencoder,0.027872582480091012
+2025-10-28,train,28128,886,isolation_forest,Isolation Forest,0.03149886234357224
+2025-10-28,train,28128,963,robust_zscore,Robust Z-score,0.0342363481228669
+2025-10-29,train,2344,44,autoencoder,Autoencoder,0.01877133105802048
+2025-10-29,validation,25784,666,autoencoder,Autoencoder,0.025829972075705865
+2025-10-29,train,2344,28,isolation_forest,Isolation Forest,0.011945392491467578
+2025-10-29,validation,25784,781,isolation_forest,Isolation Forest,0.030290102389078498
+2025-10-29,train,2344,27,robust_zscore,Robust Z-score,0.01151877133105802
+2025-10-29,validation,25784,884,robust_zscore,Robust Z-score,0.034284827800186164
+2025-10-30,validation,28128,588,autoencoder,Autoencoder,0.020904436860068258
+2025-10-30,validation,28128,702,isolation_forest,Isolation Forest,0.024957337883959044
+2025-10-30,validation,28128,730,robust_zscore,Robust Z-score,0.025952787258248008
+2025-10-31,validation,28128,555,autoencoder,Autoencoder,0.019731228668941978
+2025-10-31,validation,28128,533,isolation_forest,Isolation Forest,0.018949089874857793
+2025-10-31,validation,28128,536,robust_zscore,Robust Z-score,0.019055745164960183
+2025-11-01,validation,28128,617,autoencoder,Autoencoder,0.021935437997724686
+2025-11-01,validation,28128,527,isolation_forest,Isolation Forest,0.018735779294653015
+2025-11-01,validation,28128,534,robust_zscore,Robust Z-score,0.018984641638225257
+2025-11-02,validation,28128,540,autoencoder,Autoencoder,0.019197952218430035
+2025-11-02,validation,28128,556,isolation_forest,Isolation Forest,0.019766780432309443
+2025-11-02,validation,28128,604,robust_zscore,Robust Z-score,0.02147326507394767
+2025-11-03,validation,19832,502,autoencoder,Autoencoder,0.025312626058894717
+2025-11-03,validation,19832,537,isolation_forest,Isolation Forest,0.02707745058491327
+2025-11-03,validation,19832,518,robust_zscore,Robust Z-score,0.026119402985074626
+2025-11-04,validation,23626,626,autoencoder,Autoencoder,0.02649623296368408
+2025-11-04,validation,23626,893,isolation_forest,Isolation Forest,0.03779734191145348
+2025-11-04,validation,23626,913,robust_zscore,Robust Z-score,0.03864386692626767
+2025-11-05,validation,27027,810,autoencoder,Autoencoder,0.029970029970029972
+2025-11-05,validation,27027,940,isolation_forest,Isolation Forest,0.03478003478003478
+2025-11-05,validation,27027,1071,robust_zscore,Robust Z-score,0.039627039627039624
+2025-11-06,validation,26946,784,autoencoder,Autoencoder,0.029095227492021078
+2025-11-06,validation,26946,915,isolation_forest,Isolation Forest,0.03395680249387664
+2025-11-06,validation,26946,1031,robust_zscore,Robust Z-score,0.03826170860238996
+2025-11-07,validation,26922,676,autoencoder,Autoencoder,0.025109575811603894
+2025-11-07,validation,26922,857,isolation_forest,Isolation Forest,0.03183270187950375
+2025-11-07,validation,26922,959,robust_zscore,Robust Z-score,0.03562142485699428
+2025-11-08,validation,27450,884,autoencoder,Autoencoder,0.0322040072859745
+2025-11-08,validation,27450,808,isolation_forest,Isolation Forest,0.029435336976320583
+2025-11-08,validation,27450,930,robust_zscore,Robust Z-score,0.033879781420765025
+2025-11-09,validation,28128,728,autoencoder,Autoencoder,0.025881683731513082
+2025-11-09,validation,28128,765,isolation_forest,Isolation Forest,0.027197098976109214
+2025-11-09,validation,28128,872,robust_zscore,Robust Z-score,0.031001137656427757
+2025-11-10,test,13185,435,autoencoder,Autoencoder,0.03299203640500569
+2025-11-10,validation,14943,271,autoencoder,Autoencoder,0.018135581877802315
+2025-11-10,test,13185,718,isolation_forest,Isolation Forest,0.05445582100872203
+2025-11-10,validation,14943,345,isolation_forest,Isolation Forest,0.023087733386870108
+2025-11-10,test,13185,787,robust_zscore,Robust Z-score,0.05968904057641259
+2025-11-10,validation,14943,348,robust_zscore,Robust Z-score,0.02328849628588637
+2025-11-11,test,28128,881,autoencoder,Autoencoder,0.03132110352673493
+2025-11-11,test,28128,1280,isolation_forest,Isolation Forest,0.04550625711035267
+2025-11-11,test,28128,1367,robust_zscore,Robust Z-score,0.048599260523321954
+2025-11-12,test,28128,983,autoencoder,Autoencoder,0.034947383390216157
+2025-11-12,test,28128,1252,isolation_forest,Isolation Forest,0.04451080773606371
+2025-11-12,test,28128,1449,robust_zscore,Robust Z-score,0.05151450511945393
+2025-11-13,test,28157,884,autoencoder,Autoencoder,0.03139539013389211
+2025-11-13,test,28157,1107,isolation_forest,Isolation Forest,0.0393152679617857
+2025-11-13,test,28157,1181,robust_zscore,Robust Z-score,0.041943388855346805
+2025-11-14,test,28223,751,autoencoder,Autoencoder,0.026609502887715693
+2025-11-14,test,28223,988,isolation_forest,Isolation Forest,0.035006909258406264
+2025-11-14,test,28223,1056,robust_zscore,Robust Z-score,0.03741629167700103
+2025-11-15,test,28224,814,autoencoder,Autoencoder,0.028840702947845805
+2025-11-15,test,28224,715,isolation_forest,Isolation Forest,0.025333049886621314
+2025-11-15,test,28224,823,robust_zscore,Robust Z-score,0.029159580498866213
+2025-11-16,test,28224,828,autoencoder,Autoencoder,0.029336734693877552
+2025-11-16,test,28224,838,isolation_forest,Isolation Forest,0.029691043083900227
+2025-11-16,test,28224,896,robust_zscore,Robust Z-score,0.031746031746031744
+2025-11-17,test,28224,793,autoencoder,Autoencoder,0.028096655328798185
+2025-11-17,test,28224,1034,isolation_forest,Isolation Forest,0.03663548752834467
+2025-11-17,test,28224,1076,robust_zscore,Robust Z-score,0.03812358276643991
+2025-11-18,test,28224,936,autoencoder,Autoencoder,0.03316326530612245
+2025-11-18,test,28224,1298,isolation_forest,Isolation Forest,0.04598922902494331
+2025-11-18,test,28224,1378,robust_zscore,Robust Z-score,0.04882369614512472
+2025-11-19,test,28224,929,autoencoder,Autoencoder,0.03291524943310658
+2025-11-19,test,28224,1257,isolation_forest,Isolation Forest,0.04453656462585034
+2025-11-19,test,28224,1336,robust_zscore,Robust Z-score,0.04733560090702948
+2025-11-20,test,28224,1054,autoencoder,Autoencoder,0.037344104308390025
+2025-11-20,test,28224,1377,isolation_forest,Isolation Forest,0.04878826530612245
+2025-11-20,test,28224,1505,robust_zscore,Robust Z-score,0.053323412698412696
+2025-11-21,test,28224,923,autoencoder,Autoencoder,0.03270266439909297
+2025-11-21,test,28224,1078,isolation_forest,Isolation Forest,0.03819444444444445
+2025-11-21,test,28224,1109,robust_zscore,Robust Z-score,0.03929280045351474
+2025-11-22,test,27930,778,autoencoder,Autoencoder,0.027855352667382743
+2025-11-22,test,27930,830,isolation_forest,Isolation Forest,0.029717150017901896
+2025-11-22,test,27930,873,robust_zscore,Robust Z-score,0.03125671321160043

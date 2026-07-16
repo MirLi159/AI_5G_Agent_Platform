@@ -1,0 +1,42 @@
+{
+  "cases": 4,
+  "status_accuracy": 1.0,
+  "abstention_accuracy": 1.0,
+  "evidence_source_completeness": 1.0,
+  "unsupported_supported_decisions": 0,
+  "results": [
+    {
+      "name": "no anomaly evidence",
+      "status": "insufficient_evidence",
+      "confidence": 0.15,
+      "status_correct": true,
+      "abstention_correct": true,
+      "evidence_source_present": true
+    },
+    {
+      "name": "unlabelled SHIELD jamming candidate",
+      "status": "provisional",
+      "confidence": 0.5,
+      "status_correct": true,
+      "abstention_correct": true,
+      "evidence_source_present": true
+    },
+    {
+      "name": "SpotLight source classifier abstains",
+      "status": "provisional",
+      "confidence": 0.45,
+      "status_correct": true,
+      "abstention_correct": true,
+      "evidence_source_present": true
+    },
+    {
+      "name": "commercial KPI candidate remains provisional",
+      "status": "provisional",
+      "confidence": 0.5,
+      "status_correct": true,
+      "abstention_correct": true,
+      "evidence_source_present": true
+    }
+  ],
+  "boundary": "This deterministic contract suite tests routing-adjacent evidence policy; it is not a clinical or field fault-diagnosis accuracy benchmark."
+}

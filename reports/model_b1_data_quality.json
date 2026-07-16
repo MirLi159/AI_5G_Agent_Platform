@@ -1,0 +1,19 @@
+{
+  "dataset": "SpotLight official repository sample",
+  "source_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\spotlight_repo\\sample\\platform.csv",
+  "label_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\spotlight_repo\\sample\\label",
+  "source_rows": 3235,
+  "clean_rows": 3234,
+  "invalid_timestamp_rows": 1,
+  "feature_count": 174,
+  "minimum_feature_coverage": 0.9,
+  "missing_rate_selected_features": 0.01818857114423617,
+  "label_intervals": 40,
+  "positive_rows": 112,
+  "negative_rows": 3122,
+  "start": "2024-02-15T05:30:44.805686",
+  "end": "2024-02-15T05:48:28.590331",
+  "has_ground_truth_labels": true,
+  "label_scope": "binary anomaly intervals for one official sample run",
+  "limitation": "The repository sample does not identify a multiclass fault name. It supports binary anomaly detection only."
+}

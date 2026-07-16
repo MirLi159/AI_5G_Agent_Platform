@@ -1,0 +1,52 @@
+{
+  "dataset": "Dataset_03_NR_3500",
+  "source_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\live_pm_03\\Dataset_03\\Baseband_03\\Dataset_03_NR_3500.csv",
+  "source_rows": 2213361,
+  "clean_rows": 2213361,
+  "removed_rows": 0,
+  "invalid_key_rows": 0,
+  "empty_kpi_rows": 0,
+  "within_chunk_duplicate_rows": 0,
+  "cross_chunk_duplicate_rows": 0,
+  "missing_values": 289566,
+  "missing_rate": 0.008176648544905237,
+  "feature_missing_rate": {
+    "radio_unit_energy_consumption": 0.04460004,
+    "baseband_energy_consumption": 0.04449974,
+    "max_active_users_dl": 0.0012926,
+    "max_active_users_ul": 0.0012926,
+    "data_volume_dl": 0.0012926,
+    "data_volume_ul": 0.0012926,
+    "max_rrc_users": 0.00169787,
+    "rb_utilization": 0.0029968,
+    "cqi_rank_1": 0.00336637,
+    "cqi_rank_2": 0.00336637,
+    "cqi_rank_3": 0.00336637,
+    "cqi_rank_4": 0.00336637,
+    "rrc_users": 0.00169787,
+    "active_users_ul": 0.00690759,
+    "active_users_dl": 0.00642417,
+    "mimo_rank_dl": 0.00336637
+  },
+  "base_station_count": 101,
+  "cell_count": 294,
+  "start": "2025-08-31T23:45:00",
+  "end": "2025-11-22T23:30:00",
+  "train_end": "2025-10-29T01:58:30",
+  "validation_end": "2025-11-10T12:44:15",
+  "split_policy": "elapsed-time 70/15/15; no random row split",
+  "has_ground_truth_labels": false,
+  "split_rows": {
+    "train": 1528872,
+    "validation": 333170,
+    "test": 351319
+  },
+  "development_sample_rows": 154794,
+  "development_sample_by_split": {
+    "train": 100000,
+    "test": 28048,
+    "validation": 26746
+  },
+  "ui_sample_rows": 15000,
+  "sampling_method": "deterministic key hash sample (8.0%), then capped by split"
+}

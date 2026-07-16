@@ -1,0 +1,5 @@
+source,evaluation_status,support,precision,recall,f1,roc_auc_ovr
+platform,independent_held_out_run,132,0.0,0.0,0.0,0.3731206293706294
+radio,not_estimable_single_official_run,0,0.0,0.0,0.0,
+network,not_estimable_single_official_run,0,0.0,0.0,0.0,
+mixed,independent_held_out_run,2080,0.9403254972875226,1.0,0.9692451071761417,0.4220352564102564

@@ -1,0 +1,154 @@
+{
+  "dataset": "D-Fire fire and smoke object detection",
+  "source": "https://github.com/gaia-solutions-on-demand/DFireDataset",
+  "license": "CC0-1.0",
+  "yaml_path": "D:\\Codex\\work\\fire_smoke\\data.yaml",
+  "dataset_root": "D:\\Codex\\work\\fire_smoke",
+  "configured_dataset_root": "D:\\kaggle\\working\\D Fire Dataset",
+  "dataset_path_rebased": true,
+  "audited_at": "2026-07-16T15:20:50.936211+08:00",
+  "class_names": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "required_classes_missing": [],
+  "splits": {
+    "train": {
+      "images": 14122,
+      "labelled_images": 7664,
+      "negative_images": 6458,
+      "missing_label_files": 0,
+      "empty_label_files": 6458,
+      "bounding_boxes": {
+        "smoke": 7788,
+        "fire": 9631
+      },
+      "invalid_label_rows": 13,
+      "out_of_frame_box_rows": 255,
+      "unreadable_images": 0,
+      "jpeg_end_marker_missing": 62
+    },
+    "val": {
+      "images": 3099,
+      "labelled_images": 1724,
+      "negative_images": 1375,
+      "missing_label_files": 0,
+      "empty_label_files": 1375,
+      "bounding_boxes": {
+        "smoke": 1755,
+        "fire": 2176
+      },
+      "invalid_label_rows": 1,
+      "out_of_frame_box_rows": 62,
+      "unreadable_images": 0,
+      "jpeg_end_marker_missing": 8
+    },
+    "test": {
+      "images": 4306,
+      "labelled_images": 2301,
+      "negative_images": 2005,
+      "missing_label_files": 0,
+      "empty_label_files": 2005,
+      "bounding_boxes": {
+        "smoke": 2303,
+        "fire": 2878
+      },
+      "invalid_label_rows": 12,
+      "out_of_frame_box_rows": 54,
+      "unreadable_images": 0,
+      "jpeg_end_marker_missing": 21
+    }
+  },
+  "filename_overlap": {
+    "train_val": {
+      "count": 0,
+      "examples": []
+    },
+    "train_test": {
+      "count": 0,
+      "examples": []
+    },
+    "val_test": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "content_hash_overlap": {
+    "train_val": {
+      "count": 0,
+      "examples": []
+    },
+    "train_test": {
+      "count": 0,
+      "examples": []
+    },
+    "val_test": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "invalid_label_rows": 26,
+  "out_of_frame_box_rows": 371,
+  "unreadable_images": 0,
+  "jpeg_end_marker_missing": 91,
+  "issue_examples": [
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF05470.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF06155.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF06348.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF06439.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF06456.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\PublicDataset00056.txt:5: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\WEB04243.txt:5: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\WEB04527.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\WEB04742.txt:5: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\WEB04849.txt:5: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\WEB05882.txt:7: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\WEB06900.txt:8: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\WEB07998.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\val\\labels\\WEB08540.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\AoF07743.txt:3: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\AoF07774.txt:3: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\AoF08348.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB10669.txt:5: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB10769.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB10770.txt:2: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB10775.txt:3: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB10821.txt:3: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB11090.txt:1: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB11598.txt:1: invalid class or box coordinates",
+    "D:\\Codex\\work\\fire_smoke\\data\\test\\labels\\WEB11600.txt:1: invalid class or box coordinates"
+  ],
+  "warning_examples": [
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04522.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04568.txt:2: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04627.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04663.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04664.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04687.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04689.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04690.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04695.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04696.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04723.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04750.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04761.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04763.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04798.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04854.txt:2: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04856.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04857.txt:2: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04858.txt:4: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04858.txt:6: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04861.txt:2: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04869.txt:4: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04869.txt:5: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04871.txt:1: box extends beyond image boundary",
+    "D:\\Codex\\work\\fire_smoke\\data\\train\\labels\\AoF04871.txt:4: box extends beyond image boundary"
+  ],
+  "quality_status": "fail",
+  "quality_warnings": [
+    "Some decodable JPEGs lack an end marker; training may repair only the isolated derived copies."
+  ],
+  "negative_image_policy": "Missing or empty label files are treated as deliberate background images, not discarded as annotation errors.",
+  "deployment_boundary": "A public-dataset score does not establish accuracy on a specific equipment room camera. Site images and alarm-linked labels remain required."
+}

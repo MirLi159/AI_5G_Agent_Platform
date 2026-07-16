@@ -1,0 +1,111 @@
+{
+  "analysis": "Model A anomaly candidate validation and explanation",
+  "dataset": "Dataset_03_NR_3500",
+  "data_quality": {
+    "source_rows": 2213361,
+    "clean_rows": 2213361,
+    "removed_rows": 0,
+    "invalid_key_rows": 0,
+    "duplicate_rows": 0,
+    "feature_missing_values": 289566,
+    "feature_missing_rate": 0.008176648544905237,
+    "top_200_rows_with_missing_features": 0,
+    "conclusion": "No invalid keys, duplicate keys or all-empty KPI rows remained. Missing feature cells were handled by the training pipeline imputer; none of the Top 200 candidates contains missing KPI values."
+  },
+  "drift": {
+    "thresholds": {
+      "stable": "PSI < 0.10",
+      "moderate": "0.10-0.25",
+      "significant": "PSI >= 0.25"
+    },
+    "counts_by_split": {
+      "test": {
+        "stable": 14,
+        "moderate": 1,
+        "significant": 1
+      },
+      "validation": {
+        "stable": 15,
+        "moderate": 1,
+        "significant": 0
+      }
+    },
+    "significant_test_features": [
+      "baseband_energy_consumption"
+    ],
+    "top_test_features": [
+      {
+        "feature": "baseband_energy_consumption",
+        "feature_label": "基带能耗",
+        "psi": 0.563617,
+        "drift_level": "significant",
+        "ks_statistic": 0.293887
+      },
+      {
+        "feature": "cqi_rank_2",
+        "feature_label": "CQI Rank 2",
+        "psi": 0.115751,
+        "drift_level": "moderate",
+        "ks_statistic": 0.146554
+      },
+      {
+        "feature": "cqi_rank_1",
+        "feature_label": "CQI Rank 1",
+        "psi": 0.096581,
+        "drift_level": "stable",
+        "ks_statistic": 0.137587
+      },
+      {
+        "feature": "mimo_rank_dl",
+        "feature_label": "下行MIMO Rank",
+        "psi": 0.072051,
+        "drift_level": "stable",
+        "ks_statistic": 0.117786
+      },
+      {
+        "feature": "rb_utilization",
+        "feature_label": "RB利用率",
+        "psi": 0.068879,
+        "drift_level": "stable",
+        "ks_statistic": 0.103203
+      }
+    ],
+    "train_anomaly_rate": 0.020447,
+    "test_anomaly_rate": 0.039201,
+    "test_minus_train_anomaly_rate": 0.018754,
+    "conclusion": "The test anomaly-rate increase is evaluated together with feature distribution drift. Drift evidence does not by itself prove a network fault."
+  },
+  "aggregation": {
+    "total_rows": 2213361,
+    "total_anomalies": 54192,
+    "date_count": 84,
+    "cell_count": 294,
+    "highest_anomaly_cell": {
+      "base_station_sector": "Site 132|1",
+      "rows": 7102,
+      "anomalies": 5951,
+      "anomaly_rate": 0.8379329766263024
+    }
+  },
+  "review_queue": {
+    "rows": 100,
+    "input_scope": "top 75 records per base candidate type from all full-dataset anomalies",
+    "candidate_counts": {
+      "resource_congestion_candidate": 45,
+      "radio_quality_candidate": 30,
+      "energy_anomaly_candidate": 15,
+      "unknown_anomaly": 10
+    },
+    "status": "pending_external_validation",
+    "confirmed_labels_available": false,
+    "priority_policy": "Ranking combines anomaly score, affected-cell anomaly rate and candidate type. It is a triage score, not a fault probability."
+  },
+  "outputs": {
+    "drift": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_drift.csv",
+    "daily_trend": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_daily_anomaly.csv",
+    "top_cells": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_validation_top_cells.csv",
+    "candidate_summary": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_candidate_summary.csv",
+    "review_queue": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_review_queue.csv"
+  },
+  "scientific_boundary": "This stage filters, ranks and explains anomaly candidates. Candidate types are not ground-truth fault labels. Alarm records or manual review are still required for confirmed_label and confirmed_fault_type."
+}

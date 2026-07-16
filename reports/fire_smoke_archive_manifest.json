@@ -1,0 +1,9 @@
+{
+  "source": "https://www.kaggle.com/api/v1/datasets/download/sayedgamal99/smoke-fire-detection-yolo?datasetVersionNumber=1",
+  "archive": "D:\\Codex\\work\\dfire_yolo.zip",
+  "size_bytes": 3049605157,
+  "sha256": "65d81b602991261b47ddc71281e99108362a30336a448e1f8d21352c825c6d83",
+  "zip_member_count": 43055,
+  "bad_member": null,
+  "integrity_status": "pass"
+}

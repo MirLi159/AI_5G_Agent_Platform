@@ -1,0 +1,22 @@
+{
+  "dataset": "SHIELD Dataset v1",
+  "source_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\shield\\SHIELD_Dataset_v1\\data\\processed\\fused_data.csv",
+  "source_rows": 658,
+  "clean_rows": 658,
+  "invalid_timestamp_rows": 0,
+  "duplicate_timestamp_rows": 0,
+  "missing_values_before_interpolation": 0,
+  "missing_values_after_interpolation": 0,
+  "median_sampling_interval_seconds": 1.0,
+  "maximum_sampling_interval_seconds": 1.0,
+  "sampling_gaps_over_2_seconds": 0,
+  "feature_count": 60,
+  "start": "2024-09-11T14:49:46.730000",
+  "end": "2024-09-11T15:00:43.730000",
+  "sampling_frequency": "approximately 1 Hz",
+  "window_size": 10,
+  "has_ground_truth_labels": false,
+  "task": "binary 5G jamming inference with the official pretrained r0 LSTM",
+  "device_scope": "OnePlus Nord 2T 5G physical testbed traces",
+  "limitation": "The released fused CSV has no row-level labels. It can demonstrate official-model inference, but cannot independently produce Accuracy/F1."
+}

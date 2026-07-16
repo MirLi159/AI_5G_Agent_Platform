@@ -1,0 +1,13 @@
+split,candidate_type,count
+test,resource_congestion_candidate,10197
+test,radio_quality_candidate,2495
+test,unknown_anomaly,984
+test,energy_anomaly_candidate,96
+train,resource_congestion_candidate,16470
+train,radio_quality_candidate,11672
+train,unknown_anomaly,2752
+train,energy_anomaly_candidate,367
+validation,resource_congestion_candidate,5862
+validation,radio_quality_candidate,2515
+validation,unknown_anomaly,706
+validation,energy_anomaly_candidate,76

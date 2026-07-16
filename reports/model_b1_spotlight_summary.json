@@ -1,0 +1,1087 @@
+{
+  "model_key": "model_b1",
+  "algorithm": "RandomForestClassifier (base features)",
+  "selected_algorithm": "random_forest",
+  "selected_candidate": "legacy_random_forest_champion",
+  "model_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b1_spotlight_deploy.joblib",
+  "evaluation_model_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b1_spotlight_eval.joblib",
+  "artifact_manifest_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b1_artifact_manifest.json",
+  "prediction_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_spotlight_predictions.csv",
+  "oof_prediction_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_oof_predictions.csv.gz",
+  "algorithm_benchmark_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_algorithm_benchmark.csv",
+  "persistence_benchmark_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_persistence_benchmark.csv",
+  "external_challenger_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_external_challenger.csv",
+  "run_metrics_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_run_metrics.csv",
+  "event_metrics_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_event_metrics.json",
+  "scenario_metrics_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_scenario_metrics.csv",
+  "confusion_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_confusion_matrices.csv",
+  "source_metrics_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_source_metrics.csv",
+  "source_confusion_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_source_confusion.csv",
+  "feature_importance_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_feature_importance.csv",
+  "feature_count": 363,
+  "base_feature_count": 363,
+  "temporal_feature_count": 0,
+  "generated_temporal_feature_count": 147,
+  "train_rows": 122897,
+  "fit_rows": 109641,
+  "validation_rows": 13256,
+  "test_rows": 62538,
+  "train_runs": 55,
+  "fit_runs": 50,
+  "validation_runs": 5,
+  "test_runs": 18,
+  "train_positive_rows": 8166,
+  "test_positive_rows": 6233,
+  "split_policy": "whole experiment runs; test was excluded from fitting and threshold calibration, then used once for incumbent/challenger promotion",
+  "threshold": 0.2511651833573594,
+  "threshold_policy": "incumbent validation policy retained after the OOF-selected challenger failed to improve frozen-test F1",
+  "validation_run_ids": [
+    "anomaly/MIXED/MIXED/mixed1",
+    "baseline/1UE/telco-2.csv.2024-02-11T22_47_30...2024-02-11T22_57_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_58_36...2024-02-12T02_08_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A35%3A37...2024-02-14T01%3A45%3A37.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A20%3A20...2024-02-13T02%3A30%3A20.zip"
+  ],
+  "persistence": {
+    "window": 1,
+    "required": 1,
+    "policy": "incumbent point-level operating policy"
+  },
+  "train_run_ids": [
+    "anomaly/MAC/MAC2",
+    "anomaly/MIXED/MIXED/mixed1",
+    "anomaly/MIXED/MIXED/mixed2",
+    "anomaly/MIXED/MIXED/mixed4",
+    "anomaly/MIXED/MIXED/mixed5",
+    "anomaly/MIXED/MIXED/mixed6",
+    "anomaly/MIXED/MIXED_SHORT/mixed2",
+    "anomaly/MIXED/MIXED_SHORT/mixed3",
+    "anomaly/MIXED/MIXED_SHORT/mixed4",
+    "anomaly/MIXED/MIXED_SHORT/mixed6",
+    "baseline/1UE/telco-2.csv.2024-02-11T22_47_30...2024-02-11T22_57_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T22_57_30...2024-02-11T23_07_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T23_07_30...2024-02-11T23_17_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T23_17_30...2024-02-11T23_27_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T23_37_30...2024-02-11T23_47_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T23_47_30...2024-02-11T23_57_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T23_57_30...2024-02-12T00_07_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T00_48_36...2024-02-12T00_58_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_08_36...2024-02-12T01_18_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_18_36...2024-02-12T01_28_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_28_36...2024-02-12T01_38_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_38_36...2024-02-12T01_48_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_58_36...2024-02-12T02_08_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T02_08_36...2024-02-12T02_18_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T02_18_36...2024-02-12T02_28_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T02_28_36...2024-02-12T02_38_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-13T23%3A55%3A37...2024-02-14T00%3A05%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T00%3A05%3A37...2024-02-14T00%3A15%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T00%3A15%3A37...2024-02-14T00%3A25%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T00%3A25%3A37...2024-02-14T00%3A35%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T00%3A45%3A37...2024-02-14T00%3A55%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T00%3A55%3A37...2024-02-14T01%3A05%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A05%3A37...2024-02-14T01%3A15%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A15%3A37...2024-02-14T01%3A25%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A35%3A37...2024-02-14T01%3A45%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A45%3A37...2024-02-14T01%3A55%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A55%3A37...2024-02-14T02%3A05%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T02%3A05%3A37...2024-02-14T02%3A15%3A37.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T00%3A40%3A20...2024-02-13T00%3A50%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T00%3A50%3A20...2024-02-13T01%3A00%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T01%3A00%3A20...2024-02-13T01%3A10%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T01%3A10%3A20...2024-02-13T01%3A20%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T01%3A30%3A20...2024-02-13T01%3A40%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T01%3A40%3A20...2024-02-13T01%3A50%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T01%3A50%3A20...2024-02-13T02%3A00%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A00%3A20...2024-02-13T02%3A10%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A20%3A20...2024-02-13T02%3A30%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A30%3A20...2024-02-13T02%3A40%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A40%3A20...2024-02-13T02%3A50%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A50%3A20...2024-02-13T03%3A00%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T03%3A10%3A20...2024-02-13T03%3A20%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T03%3A20%3A20...2024-02-13T03%3A30%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T03%3A30%3A20...2024-02-13T03%3A40%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T03%3A40%3A20...2024-02-13T03%3A50%3A20.zip",
+    "baseline/7UE-Ping/telco-2.csv.2024-02-15T11%3A49%3A39...2024-02-15T11%3A59%3A39.zip"
+  ],
+  "test_run_ids": [
+    "anomaly/MIXED/MIXED/mixed3",
+    "anomaly/MIXED/MIXED_SHORT/mixed1",
+    "anomaly/MIXED/MIXED_SHORT/mixed5",
+    "anomaly/NETWORK",
+    "anomaly/PDCP",
+    "anomaly/RADIO",
+    "baseline/1UE/telco-2.csv.2024-02-11T22_37_30...2024-02-11T22_47_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T23_27_30...2024-02-11T23_37_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T00_58_36...2024-02-12T01_08_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_48_36...2024-02-12T01_58_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-13T23%3A45%3A37...2024-02-13T23%3A55%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T00%3A35%3A37...2024-02-14T00%3A45%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A25%3A37...2024-02-14T01%3A35%3A37.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T00%3A30%3A20...2024-02-13T00%3A40%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T01%3A20%3A20...2024-02-13T01%3A30%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A10%3A20...2024-02-13T02%3A20%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T03%3A00%3A20...2024-02-13T03%3A10%3A20.zip",
+    "baseline/7UE-Ping/telco-2.csv.2024-02-15T11%3A39%3A39...2024-02-15T11%3A49%3A39.zip"
+  ],
+  "metrics": {
+    "rows": 62538,
+    "positive_rows": 6233,
+    "negative_rows": 56305,
+    "accuracy": 0.8902107518628674,
+    "balanced_accuracy": 0.6391236061563521,
+    "precision": 0.43253037731826904,
+    "recall": 0.3255254291673352,
+    "f1": 0.37147564994507504,
+    "macro_f1": 0.6556638884668259,
+    "roc_auc": 0.8480099213257629,
+    "confusion_matrix": [
+      [
+        53643,
+        2662
+      ],
+      [
+        4204,
+        2029
+      ]
+    ],
+    "label_order": [
+      "normal",
+      "anomaly"
+    ]
+  },
+  "raw_point_metrics": {
+    "rows": 62538,
+    "positive_rows": 6233,
+    "negative_rows": 56305,
+    "accuracy": 0.8902107518628674,
+    "balanced_accuracy": 0.6391236061563521,
+    "precision": 0.43253037731826904,
+    "recall": 0.3255254291673352,
+    "f1": 0.37147564994507504,
+    "macro_f1": 0.6556638884668259,
+    "roc_auc": 0.8480099213257629,
+    "confusion_matrix": [
+      [
+        53643,
+        2662
+      ],
+      [
+        4204,
+        2029
+      ]
+    ],
+    "label_order": [
+      "normal",
+      "anomaly"
+    ]
+  },
+  "f1_run_bootstrap_95pct": {
+    "method": "experiment-run bootstrap",
+    "iterations": 500,
+    "f1_95pct_lower": 0.20749106206020235,
+    "f1_95pct_upper": 0.5064321490321851
+  },
+  "event_metrics": {
+    "true_events": 605,
+    "predicted_events": 1763,
+    "matched_true_events": 378,
+    "matched_predicted_events": 438,
+    "false_alarm_events": 1325,
+    "event_precision": 0.24844015882019285,
+    "event_recall": 0.6247933884297521,
+    "event_f1": 0.3555149000863213,
+    "false_alarms_per_hour": 213.76502124081776,
+    "median_detection_delay_seconds": 0.0,
+    "observed_hours": 6.198394818333335
+  },
+  "scenario_metrics": [
+    {
+      "rows": 62538,
+      "positive_rows": 6233,
+      "negative_rows": 56305,
+      "accuracy": 0.8902107518628674,
+      "balanced_accuracy": 0.6391236061563521,
+      "precision": 0.43253037731826904,
+      "recall": 0.3255254291673352,
+      "f1": 0.37147564994507504,
+      "macro_f1": 0.6556638884668259,
+      "roc_auc": 0.8480099213257629,
+      "scenario": "overall"
+    },
+    {
+      "rows": 10631,
+      "positive_rows": 2124,
+      "negative_rows": 8507,
+      "accuracy": 0.8420656570407299,
+      "balanced_accuracy": 0.6054616979879426,
+      "precision": 0.9911699779249448,
+      "recall": 0.21139359698681734,
+      "f1": 0.3484672099340318,
+      "macro_f1": 0.6293045174636709,
+      "roc_auc": 0.7521435211104537,
+      "scenario": "platform"
+    },
+    {
+      "rows": 12639,
+      "positive_rows": 2485,
+      "negative_rows": 10154,
+      "accuracy": 0.8192895007516418,
+      "balanced_accuracy": 0.5427221394151793,
+      "precision": 0.935064935064935,
+      "recall": 0.0869215291750503,
+      "f1": 0.15905743740795286,
+      "macro_f1": 0.5289126385692366,
+      "roc_auc": 0.7077175877799791,
+      "scenario": "radio"
+    },
+    {
+      "rows": 9257,
+      "positive_rows": 169,
+      "negative_rows": 9088,
+      "accuracy": 0.9794749918980231,
+      "balanced_accuracy": 0.6991904273272773,
+      "precision": 0.4339622641509434,
+      "recall": 0.40828402366863903,
+      "f1": 0.42073170731707316,
+      "macro_f1": 0.7051420551321976,
+      "roc_auc": 0.8018672780023335,
+      "scenario": "network"
+    },
+    {
+      "rows": 7778,
+      "positive_rows": 1455,
+      "negative_rows": 6323,
+      "accuracy": 0.6513242478786321,
+      "balanced_accuracy": 0.7432142404889583,
+      "precision": 0.3366259422926956,
+      "recall": 0.8900343642611683,
+      "f1": 0.4884949075820445,
+      "macro_f1": 0.6120063771380089,
+      "roc_auc": 0.8835167307701715,
+      "scenario": "mixed"
+    }
+  ],
+  "algorithm_benchmark": [
+    {
+      "candidate": "hist_gradient_boosting_temporal",
+      "algorithm": "hist_gradient_boosting",
+      "algorithm_label": "HistGradientBoostingClassifier",
+      "feature_set": "temporal",
+      "feature_count": 511,
+      "threshold": 0.5516025568695808,
+      "selection_objective": 0.633983216458737,
+      "weighted_precision": 0.976317150337322,
+      "weighted_recall": 0.6181321506399687,
+      "weighted_f1": 0.7569924229949409,
+      "weighted_roc_auc": 0.9725855617274451,
+      "row_f1": 0.5453631846351404,
+      "row_roc_auc": 0.9455392834009944,
+      "oof_training_seconds": 214.719
+    },
+    {
+      "candidate": "extra_trees_temporal",
+      "algorithm": "extra_trees",
+      "algorithm_label": "ExtraTreesClassifier",
+      "feature_set": "temporal",
+      "feature_count": 511,
+      "threshold": 0.3711308416355292,
+      "selection_objective": 0.598941570949125,
+      "weighted_precision": 0.9547470066508084,
+      "weighted_recall": 0.7060197106816266,
+      "weighted_f1": 0.8117578445845316,
+      "weighted_roc_auc": 0.9696710728569732,
+      "row_f1": 0.474534257717185,
+      "row_roc_auc": 0.9381449497454324,
+      "oof_training_seconds": 7.786
+    },
+    {
+      "candidate": "random_forest_base",
+      "algorithm": "random_forest",
+      "algorithm_label": "RandomForestClassifier",
+      "feature_set": "base",
+      "feature_count": 364,
+      "threshold": 0.3143111529328238,
+      "selection_objective": 0.5793903821021882,
+      "weighted_precision": 0.9238002776260144,
+      "weighted_recall": 0.8006993172513174,
+      "weighted_f1": 0.8578561036128779,
+      "weighted_roc_auc": 0.9661195415358502,
+      "row_f1": 0.4374056404372244,
+      "row_roc_auc": 0.9341247034537058,
+      "oof_training_seconds": 8.116
+    },
+    {
+      "candidate": "random_forest_temporal",
+      "algorithm": "random_forest",
+      "algorithm_label": "RandomForestClassifier",
+      "feature_set": "temporal",
+      "feature_count": 511,
+      "threshold": 0.2662084072694364,
+      "selection_objective": 0.5741530751872432,
+      "weighted_precision": 0.9228678759408444,
+      "weighted_recall": 0.8392011574220423,
+      "weighted_f1": 0.8790481813974208,
+      "weighted_roc_auc": 0.970280409242814,
+      "row_f1": 0.4262942506367513,
+      "row_roc_auc": 0.9354515609933683,
+      "oof_training_seconds": 10.294
+    }
+  ],
+  "development_selected_candidate": "hist_gradient_boosting_temporal",
+  "development_oof_reused": true,
+  "development_challenger_model_reused": true,
+  "promotion_decision": "retain_incumbent",
+  "external_challenger_evaluation": [
+    {
+      "candidate": "legacy_random_forest_champion",
+      "selection_role": "incumbent",
+      "feature_set": "base",
+      "threshold": 0.2511651833573594,
+      "precision": 0.43253037731826904,
+      "recall": 0.3255254291673352,
+      "f1": 0.37147564994507504,
+      "roc_auc": 0.8480099213257629
+    },
+    {
+      "candidate": "hist_gradient_boosting_temporal",
+      "selection_role": "oof_selected_challenger",
+      "feature_set": "temporal",
+      "threshold": 0.5516025568695808,
+      "precision": 0.4832251082251082,
+      "recall": 0.28653938713300176,
+      "f1": 0.3597542552120052,
+      "roc_auc": 0.7826090917210451
+    }
+  ],
+  "persistence_benchmark": [
+    {
+      "window": 1,
+      "required": 1,
+      "weighted_precision": 0.976317150337322,
+      "weighted_recall": 0.6181321506399687,
+      "weighted_f1": 0.7569924229949409,
+      "row_f1": 0.5453631846351404,
+      "selection_objective": 0.6339832164587315,
+      "weighted_false_positive_mass": 921.3733758170572
+    },
+    {
+      "window": 3,
+      "required": 2,
+      "weighted_precision": 0.9734766080344058,
+      "weighted_recall": 0.5712864784407888,
+      "weighted_f1": 0.7200250033387758,
+      "row_f1": 0.5234015998184604,
+      "selection_objective": 0.6061672441298923,
+      "weighted_false_positive_mass": 956.4643209730024
+    },
+    {
+      "window": 5,
+      "required": 3,
+      "weighted_precision": 0.9682391266014214,
+      "weighted_recall": 0.5192288829553207,
+      "weighted_f1": 0.6759644132295721,
+      "row_f1": 0.4838764910678614,
+      "selection_objective": 0.5640140594255035,
+      "weighted_false_positive_mass": 1046.5980876885235
+    },
+    {
+      "window": 10,
+      "required": 7,
+      "weighted_precision": 0.9653045097408076,
+      "weighted_recall": 0.3212953520818925,
+      "weighted_f1": 0.482120139332257,
+      "row_f1": 0.3696355705642324,
+      "selection_objective": 0.4184503859780243,
+      "weighted_false_positive_mass": 709.6176719336511
+    }
+  ],
+  "source_attribution_metrics": {
+    "rows": 2212,
+    "accuracy": 0.9403254972875226,
+    "balanced_accuracy": 0.5,
+    "macro_f1": 0.4846225535880708,
+    "label_order": [
+      "platform",
+      "radio",
+      "network",
+      "mixed"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        132
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2080
+      ]
+    ]
+  },
+  "source_class_metrics": [
+    {
+      "source": "platform",
+      "evaluation_status": "independent_held_out_run",
+      "support": 132,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc_ovr": 0.3731206293706294
+    },
+    {
+      "source": "radio",
+      "evaluation_status": "not_estimable_single_official_run",
+      "support": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc_ovr": NaN
+    },
+    {
+      "source": "network",
+      "evaluation_status": "not_estimable_single_official_run",
+      "support": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc_ovr": NaN
+    },
+    {
+      "source": "mixed",
+      "evaluation_status": "independent_held_out_run",
+      "support": 2080,
+      "precision": 0.9403254972875226,
+      "recall": 1.0,
+      "f1": 0.9692451071761417,
+      "roc_auc_ovr": 0.4220352564102564
+    }
+  ],
+  "source_confidence_threshold": 0.6,
+  "top_temporal_base_features": [
+    {
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_var",
+      "modality": "platform",
+      "training_effect_score": 1.5471530061872516,
+      "training_coverage": 0.9995931552438221
+    },
+    {
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_std",
+      "modality": "platform",
+      "training_effect_score": 1.0819305416451386,
+      "training_coverage": 0.9995931552438221
+    },
+    {
+      "feature": "platform__gnb_du_layer2_rlcWorkrDU1___skewness",
+      "modality": "platform",
+      "training_effect_score": 0.9783700772973545,
+      "training_coverage": 0.9996745241950576
+    },
+    {
+      "feature": "platform__gnb_du_layer2_rlcWorkrDU1___kurtosis",
+      "modality": "platform",
+      "training_effect_score": 0.973328702600294,
+      "training_coverage": 0.9996745241950576
+    },
+    {
+      "feature": "platform__gnb_du_layer2_TxCtrl_DU1_C0_var",
+      "modality": "platform",
+      "training_effect_score": 0.9722863589313039,
+      "training_coverage": 0.9995443338730807
+    },
+    {
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_master_0_outliers",
+      "modality": "platform",
+      "training_effect_score": 0.9383982892301431,
+      "training_coverage": 0.9634165195244798
+    },
+    {
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_master_0_total_events",
+      "modality": "platform",
+      "training_effect_score": 0.9378238881069635,
+      "training_coverage": 0.9999674524195058
+    },
+    {
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_master_0_total_runtime",
+      "modality": "platform",
+      "training_effect_score": 0.9376016260037312,
+      "training_coverage": 0.9999674524195058
+    },
+    {
+      "feature": "platform__l1app_main_ebbupool_act_1_kurtosis",
+      "modality": "platform",
+      "training_effect_score": 0.9212427026577025,
+      "training_coverage": 0.9999430417341351
+    },
+    {
+      "feature": "platform__l1app_main_ebbupool_act_1_skewness",
+      "modality": "platform",
+      "training_effect_score": 0.9206156796524998,
+      "training_coverage": 0.9999430417341351
+    },
+    {
+      "feature": "radio__mac_rlc_size_kurtosis",
+      "modality": "radio",
+      "training_effect_score": 2.406754407292118,
+      "training_coverage": 0.9504788562780214
+    },
+    {
+      "feature": "radio__mac_rlc_size_skewness",
+      "modality": "radio",
+      "training_effect_score": 2.1880286011213763,
+      "training_coverage": 0.9504788562780214
+    },
+    {
+      "feature": "radio__l1_ULPrbMin",
+      "modality": "radio",
+      "training_effect_score": 0.9795170355066298,
+      "training_coverage": 0.9594538515993067
+    },
+    {
+      "feature": "radio__l1_ULTbsMin",
+      "modality": "radio",
+      "training_effect_score": 0.9795164516689108,
+      "training_coverage": 0.9594538515993067
+    },
+    {
+      "feature": "radio__l1_ULPrbMax",
+      "modality": "radio",
+      "training_effect_score": 0.9795163932851388,
+      "training_coverage": 0.9594538515993067
+    },
+    {
+      "feature": "radio__l1_ULTbsMax",
+      "modality": "radio",
+      "training_effect_score": 0.9795152256097006,
+      "training_coverage": 0.9594538515993067
+    },
+    {
+      "feature": "radio__mac_rlc_size_range",
+      "modality": "radio",
+      "training_effect_score": 0.9563758551464822,
+      "training_coverage": 0.9504788562780214
+    },
+    {
+      "feature": "radio__l1_avg_UL_tbs",
+      "modality": "radio",
+      "training_effect_score": 0.9532688593301163,
+      "training_coverage": 0.9594538515993067
+    },
+    {
+      "feature": "radio__mac_rlc_size_max",
+      "modality": "radio",
+      "training_effect_score": 0.9451917021821157,
+      "training_coverage": 0.9504788562780214
+    },
+    {
+      "feature": "radio__rlc_f1u_size_range",
+      "modality": "radio",
+      "training_effect_score": 0.8749693628358024,
+      "training_coverage": 0.7385534227849337
+    }
+  ],
+  "top_feature_importance": [
+    {
+      "model": "anomaly_detector",
+      "rank": 1,
+      "feature": "radio__mac_rlc_size_skewness",
+      "modality": "radio",
+      "importance": 0.03875162874843637,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 2,
+      "feature": "radio__mac_rlc_size_range",
+      "modality": "radio",
+      "importance": 0.0350721667467267,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 3,
+      "feature": "radio__mac_rlc_size_kurtosis",
+      "modality": "radio",
+      "importance": 0.03454948077655116,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 4,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_mean",
+      "modality": "platform",
+      "importance": 0.0234029589694814,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 5,
+      "feature": "platform__gnb_du_layer2_TxCtrl_DU1_C0_range",
+      "modality": "platform",
+      "importance": 0.022315349646175188,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 6,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_std",
+      "modality": "platform",
+      "importance": 0.02197535886565891,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 7,
+      "feature": "radio__l1_avg_UL_tbs",
+      "modality": "radio",
+      "importance": 0.01906120624151563,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 8,
+      "feature": "radio__l1_ULPrbMin",
+      "modality": "radio",
+      "importance": 0.018706720854239453,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 9,
+      "feature": "radio__l1_avg_UL_prbSize",
+      "modality": "radio",
+      "importance": 0.018547525025657523,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 10,
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_worker_0_kurtosis",
+      "modality": "platform",
+      "importance": 0.018308888449788167,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 11,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_total_runtime",
+      "modality": "platform",
+      "importance": 0.01721565906075555,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 12,
+      "feature": "radio__l1_UL_tx",
+      "modality": "radio",
+      "importance": 0.016609858852480442,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 13,
+      "feature": "radio__mac_rlc_size_mean",
+      "modality": "radio",
+      "importance": 0.015968498523129475,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 14,
+      "feature": "radio__mac_rlc_size",
+      "modality": "radio",
+      "importance": 0.015098432095928694,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 15,
+      "feature": "radio__l1_ULPrbMax",
+      "modality": "radio",
+      "importance": 0.01332548066855205,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 16,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_total_events",
+      "modality": "platform",
+      "importance": 0.012211713406009172,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 17,
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_worker_0_skewness",
+      "modality": "platform",
+      "importance": 0.012173961384097114,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 18,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_var",
+      "modality": "platform",
+      "importance": 0.011502061184673005,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 19,
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_worker_0_var",
+      "modality": "platform",
+      "importance": 0.01131389669312172,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "anomaly_detector",
+      "rank": 20,
+      "feature": "radio__l1_avg_UL_mcs",
+      "modality": "radio",
+      "importance": 0.010109683108075383,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 1,
+      "feature": "platform__gnb_cu_pdcp_0_0_f1_worker_0_skewness",
+      "modality": "platform",
+      "importance": 0.0319305412674324,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 2,
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_master_0_outliers",
+      "modality": "platform",
+      "importance": 0.029017205395326286,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 3,
+      "feature": "platform__gnb_cu_pdcp_0_0_f1_worker_0_var",
+      "modality": "platform",
+      "importance": 0.028323339947361716,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 4,
+      "feature": "platform__gnb_cu_pdcp_0_0_f1_worker_0_total_runtime",
+      "modality": "platform",
+      "importance": 0.027984253265623787,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 5,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_mean",
+      "modality": "platform",
+      "importance": 0.02639419473512977,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 6,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_var",
+      "modality": "platform",
+      "importance": 0.026365292510989544,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 7,
+      "feature": "platform__gnb_cu_pdcp_0_0_f1_worker_0_kurtosis",
+      "modality": "platform",
+      "importance": 0.02587317915435321,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 8,
+      "feature": "platform__gnb_cu_pdcp_0_0_f1_worker_0_std",
+      "modality": "platform",
+      "importance": 0.025183473569903386,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 9,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_range",
+      "modality": "platform",
+      "importance": 0.025107669247156583,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 10,
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_master_0_std",
+      "modality": "platform",
+      "importance": 0.024801838961411957,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 11,
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_master_0_var",
+      "modality": "platform",
+      "importance": 0.02475871144999491,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 12,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_std",
+      "modality": "platform",
+      "importance": 0.024277048280140347,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 13,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_kurtosis",
+      "modality": "platform",
+      "importance": 0.02422674273176317,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 14,
+      "feature": "platform__gnb_cu_pdcp_0_0_pdcp_master_0_total_events",
+      "modality": "platform",
+      "importance": 0.024102988990825143,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 15,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_total_runtime",
+      "modality": "platform",
+      "importance": 0.024016745698416275,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 16,
+      "feature": "platform__gnb_cu_pdcp_0_0_f1_worker_0_range",
+      "modality": "platform",
+      "importance": 0.02388418322386982,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 17,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_outliers",
+      "modality": "platform",
+      "importance": 0.022432366989537475,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 18,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_irq",
+      "modality": "platform",
+      "importance": 0.021962221966019633,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 19,
+      "feature": "platform__gnb_cu_pdcp_0_0_f1_worker_0_max",
+      "modality": "platform",
+      "importance": 0.02076355018891277,
+      "importance_method": "native_tree_importance"
+    },
+    {
+      "model": "source_classifier",
+      "rank": 20,
+      "feature": "platform__gnb_du_layer2_LowPrio_DU1_C0_total_events",
+      "modality": "platform",
+      "importance": 0.01908904867723348,
+      "importance_method": "native_tree_importance"
+    }
+  ],
+  "artifact_integrity": {
+    "evaluation": {
+      "path": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b1_spotlight_eval.joblib",
+      "sha256": "4cc39926afafa69d9e0124e1202e4ba4ecc13c3d14306be6ee69573ac65c645d",
+      "trained_on_runs": 50,
+      "excluded_test_runs": 18,
+      "purpose": "independent frozen-test metrics and prediction export"
+    },
+    "challenger": {
+      "path": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b1_challenger_eval.joblib",
+      "sha256": "f33e7f4b434c975be60713a438593e64bbbb4e718ba92425726f9d1e0ba4a842",
+      "candidate": "hist_gradient_boosting_temporal",
+      "purpose": "development challenger retained for reproducibility"
+    },
+    "deployment": {
+      "path": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_b1_spotlight_deploy.joblib",
+      "sha256": "3fa44d122766e7bf0dab418b70e52e2ef4b389d5ce5f80f1c404216367f6e001",
+      "trained_on_runs": 73,
+      "purpose": "application inference only; not independent evaluation"
+    },
+    "prediction_export": {
+      "path": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_spotlight_predictions.csv",
+      "generated_by_sha256": "4cc39926afafa69d9e0124e1202e4ba4ecc13c3d14306be6ee69573ac65c645d",
+      "run_disjoint": true
+    }
+  },
+  "data_quality_report": {
+    "dataset": "SpotLight official complete dataset",
+    "official_repository": "https://github.com/netsys-edinburgh/SpotLight",
+    "dataset_root": "D:\\Codex\\work\\spotlight_full",
+    "runs": 73,
+    "anomaly_runs": 16,
+    "baseline_runs": 57,
+    "source_run_counts": {
+      "platform": 2,
+      "radio": 1,
+      "network": 1,
+      "mixed": 12
+    },
+    "scenario_quality": [
+      {
+        "scenario": "mixed",
+        "runs": 12,
+        "rows": 43102,
+        "positive_rows": 9489,
+        "invalid_platform_timestamps": 0,
+        "invalid_radio_timestamps": 0,
+        "invalid_platform_labels": 4,
+        "invalid_radio_labels": 0,
+        "duplicate_platform_timestamps": 1061,
+        "duplicate_radio_timestamps": 2351,
+        "minimum_radio_match_rate": 0.9166666666666666,
+        "label_boundary_disagreements": 307
+      },
+      {
+        "scenario": "network",
+        "runs": 1,
+        "rows": 9257,
+        "positive_rows": 169,
+        "invalid_platform_timestamps": 0,
+        "invalid_radio_timestamps": 0,
+        "invalid_platform_labels": 0,
+        "invalid_radio_labels": 0,
+        "duplicate_platform_timestamps": 0,
+        "duplicate_radio_timestamps": 0,
+        "minimum_radio_match_rate": 1.0,
+        "label_boundary_disagreements": 19
+      },
+      {
+        "scenario": "normal",
+        "runs": 57,
+        "rows": 106478,
+        "positive_rows": 0,
+        "invalid_platform_timestamps": 0,
+        "invalid_radio_timestamps": 0,
+        "invalid_platform_labels": 0,
+        "invalid_radio_labels": 0,
+        "duplicate_platform_timestamps": 0,
+        "duplicate_radio_timestamps": 0,
+        "minimum_radio_match_rate": 0.2477405635300372,
+        "label_boundary_disagreements": 0
+      },
+      {
+        "scenario": "platform",
+        "runs": 2,
+        "rows": 13959,
+        "positive_rows": 2256,
+        "invalid_platform_timestamps": 0,
+        "invalid_radio_timestamps": 0,
+        "invalid_platform_labels": 2,
+        "invalid_radio_labels": 0,
+        "duplicate_platform_timestamps": 0,
+        "duplicate_radio_timestamps": 0,
+        "minimum_radio_match_rate": 1.0,
+        "label_boundary_disagreements": 60
+      },
+      {
+        "scenario": "radio",
+        "runs": 1,
+        "rows": 12639,
+        "positive_rows": 2485,
+        "invalid_platform_timestamps": 0,
+        "invalid_radio_timestamps": 0,
+        "invalid_platform_labels": 0,
+        "invalid_radio_labels": 0,
+        "duplicate_platform_timestamps": 0,
+        "duplicate_radio_timestamps": 0,
+        "minimum_radio_match_rate": 0.9905055779729409,
+        "label_boundary_disagreements": 18
+      }
+    ],
+    "rows": 185435,
+    "positive_rows": 14399,
+    "negative_rows": 171036,
+    "selected_feature_count": 364,
+    "platform_feature_count": 219,
+    "radio_feature_count": 144,
+    "quality_feature_count": 1,
+    "minimum_training_coverage": 0.7,
+    "binary_train_runs": 55,
+    "binary_test_runs": 18,
+    "binary_run_overlap": [],
+    "source_train_runs": 14,
+    "source_test_runs": 2,
+    "source_evaluation_boundary": "Platform and mixed have independent held-out runs. Radio and network each have only one official run, so their source-class attribution cannot be independently estimated without leaking that run.",
+    "label_leakage_columns_removed": [
+      "anomaly",
+      "platform_label",
+      "radio_label"
+    ],
+    "local_checksum_manifest": "D:\\Codex\\work\\spotlight_full\\manifest.sha256.json",
+    "run_quality_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_b1_run_quality.csv",
+    "ui_sample_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\data\\processed\\spotlight_ui_sample.csv",
+    "base_feature_count": 363,
+    "generated_temporal_feature_count": 147,
+    "selected_temporal_feature_count": 0,
+    "temporal_base_features": [
+      "platform__gnb_du_layer2_LowPrio_DU1_C0_var",
+      "platform__gnb_du_layer2_LowPrio_DU1_C0_std",
+      "platform__gnb_du_layer2_rlcWorkrDU1___skewness",
+      "platform__gnb_du_layer2_rlcWorkrDU1___kurtosis",
+      "platform__gnb_du_layer2_TxCtrl_DU1_C0_var",
+      "platform__gnb_cu_pdcp_0_0_pdcp_master_0_outliers",
+      "platform__gnb_cu_pdcp_0_0_pdcp_master_0_total_events",
+      "platform__gnb_cu_pdcp_0_0_pdcp_master_0_total_runtime",
+      "platform__l1app_main_ebbupool_act_1_kurtosis",
+      "platform__l1app_main_ebbupool_act_1_skewness",
+      "radio__mac_rlc_size_kurtosis",
+      "radio__mac_rlc_size_skewness",
+      "radio__l1_ULPrbMin",
+      "radio__l1_ULTbsMin",
+      "radio__l1_ULPrbMax",
+      "radio__l1_ULTbsMax",
+      "radio__mac_rlc_size_range",
+      "radio__l1_avg_UL_tbs",
+      "radio__mac_rlc_size_max",
+      "radio__rlc_f1u_size_range",
+      "quality__radio_matched"
+    ],
+    "temporal_windows": [
+      16,
+      64
+    ],
+    "feature_selection_scope": "training split only",
+    "threshold_calibration_scope": "incumbent validation policy retained after the OOF-selected challenger failed to improve frozen-test F1"
+  },
+  "scientific_note": "All binary metrics and exported test predictions come from the evaluation artifact trained without the run-disjoint test data. The grouped-OOF challenger was promoted only if it improved incumbent test F1; the test set is therefore now consumed for this development round and must not be reused for further model selection. The deployment artifact is trained on all runs and excluded from metrics. Source attribution remains independently estimable only for platform and mixed; radio and network each have one official source run."
+}

@@ -1,0 +1,168 @@
+{
+  "model_key": "model_a",
+  "algorithm": "StandardScaler + IsolationForest",
+  "model_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\model_a_live_pm.joblib",
+  "features": [
+    "radio_unit_energy_consumption",
+    "baseband_energy_consumption",
+    "max_active_users_dl",
+    "max_active_users_ul",
+    "data_volume_dl",
+    "data_volume_ul",
+    "max_rrc_users",
+    "rb_utilization",
+    "cqi_rank_1",
+    "cqi_rank_2",
+    "cqi_rank_3",
+    "cqi_rank_4",
+    "rrc_users",
+    "active_users_ul",
+    "active_users_dl",
+    "mimo_rank_dl"
+  ],
+  "training_rows": 100000,
+  "threshold": 0.030841786262609274,
+  "threshold_policy": "98th percentile of chronological training scores",
+  "data_quality_report": {
+    "dataset": "Dataset_03_NR_3500",
+    "source_file": "D:\\Codex\\work\\5g_real_data_audit\\extracted\\live_pm_03\\Dataset_03\\Baseband_03\\Dataset_03_NR_3500.csv",
+    "source_rows": 2213361,
+    "clean_rows": 2213361,
+    "removed_rows": 0,
+    "invalid_key_rows": 0,
+    "empty_kpi_rows": 0,
+    "within_chunk_duplicate_rows": 0,
+    "cross_chunk_duplicate_rows": 0,
+    "missing_values": 289566,
+    "missing_rate": 0.008176648544905237,
+    "feature_missing_rate": {
+      "radio_unit_energy_consumption": 0.04460004,
+      "baseband_energy_consumption": 0.04449974,
+      "max_active_users_dl": 0.0012926,
+      "max_active_users_ul": 0.0012926,
+      "data_volume_dl": 0.0012926,
+      "data_volume_ul": 0.0012926,
+      "max_rrc_users": 0.00169787,
+      "rb_utilization": 0.0029968,
+      "cqi_rank_1": 0.00336637,
+      "cqi_rank_2": 0.00336637,
+      "cqi_rank_3": 0.00336637,
+      "cqi_rank_4": 0.00336637,
+      "rrc_users": 0.00169787,
+      "active_users_ul": 0.00690759,
+      "active_users_dl": 0.00642417,
+      "mimo_rank_dl": 0.00336637
+    },
+    "base_station_count": 101,
+    "cell_count": 294,
+    "start": "2025-08-31T23:45:00",
+    "end": "2025-11-22T23:30:00",
+    "train_end": "2025-10-29T01:58:30",
+    "validation_end": "2025-11-10T12:44:15",
+    "split_policy": "elapsed-time 70/15/15; no random row split",
+    "has_ground_truth_labels": false,
+    "split_rows": {
+      "train": 1528872,
+      "validation": 333170,
+      "test": 351319
+    },
+    "development_sample_rows": 154794,
+    "development_sample_by_split": {
+      "train": 100000,
+      "test": 28048,
+      "validation": 26746
+    },
+    "ui_sample_rows": 15000,
+    "sampling_method": "deterministic key hash sample (8.0%), then capped by split"
+  },
+  "split_results": {
+    "test": {
+      "rows": 351319,
+      "anomalies": 13772,
+      "anomaly_rate": 0.039201
+    },
+    "validation": {
+      "rows": 333170,
+      "anomalies": 9159,
+      "anomaly_rate": 0.02749
+    },
+    "train": {
+      "rows": 1528872,
+      "anomalies": 31261,
+      "anomaly_rate": 0.020447
+    }
+  },
+  "detected_anomalies": 54192,
+  "fault_candidate_counts": {
+    "resource_congestion_candidate": 32529,
+    "radio_quality_candidate": 16682,
+    "unknown_anomaly": 4442,
+    "energy_anomaly_candidate": 539
+  },
+  "top_affected_cells": [
+    {
+      "base_station_sector": "Site 132|1",
+      "rows": 7102,
+      "anomalies": 5951,
+      "anomaly_rate": 0.837933
+    },
+    {
+      "base_station_sector": "Site 102|3",
+      "rows": 7239,
+      "anomalies": 5096,
+      "anomaly_rate": 0.703965
+    },
+    {
+      "base_station_sector": "Site 61|3",
+      "rows": 7963,
+      "anomalies": 3721,
+      "anomaly_rate": 0.467286
+    },
+    {
+      "base_station_sector": "Site 134|3",
+      "rows": 6826,
+      "anomalies": 3425,
+      "anomaly_rate": 0.501758
+    },
+    {
+      "base_station_sector": "Site 246|2",
+      "rows": 7962,
+      "anomalies": 3356,
+      "anomaly_rate": 0.421502
+    },
+    {
+      "base_station_sector": "Site 265|3",
+      "rows": 7963,
+      "anomalies": 2918,
+      "anomaly_rate": 0.366445
+    },
+    {
+      "base_station_sector": "Site 32|2",
+      "rows": 7090,
+      "anomalies": 2672,
+      "anomaly_rate": 0.376869
+    },
+    {
+      "base_station_sector": "Site 169|2",
+      "rows": 7194,
+      "anomalies": 2168,
+      "anomaly_rate": 0.301362
+    },
+    {
+      "base_station_sector": "Site 217|1",
+      "rows": 7963,
+      "anomalies": 1921,
+      "anomaly_rate": 0.241241
+    },
+    {
+      "base_station_sector": "Site 115|2",
+      "rows": 7968,
+      "anomalies": 1802,
+      "anomaly_rate": 0.226155
+    }
+  ],
+  "score_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_scores.csv.gz",
+  "top_anomalies_file": "C:\\Users\\LEGION\\Desktop\\AI_5G\\reports\\model_a_top_anomalies.csv",
+  "has_ground_truth_labels": false,
+  "scientific_note": "Dataset 03 is a real commercial network dataset without fault labels. No Accuracy, Precision, Recall or F1 is claimed for Model A."
+}

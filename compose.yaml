@@ -1,0 +1,44 @@
+services:
+  api:
+    build: .
+    command: python -m uvicorn src.api:app --host 0.0.0.0 --port 8000
+    environment:
+      AI5G_API_KEY: ${AI5G_API_KEY:-}
+      AI5G_KPI_DROP_DIR: ${AI5G_KPI_DROP_DIR:-}
+      AI5G_KPI_URL: ${AI5G_KPI_URL:-}
+      AI5G_KPI_USERNAME: ${AI5G_KPI_USERNAME:-}
+      AI5G_KPI_PASSWORD: ${AI5G_KPI_PASSWORD:-}
+      AI5G_KPI_VERIFY_TLS: ${AI5G_KPI_VERIFY_TLS:-true}
+      AI5G_CAMERA_URL: ${AI5G_CAMERA_URL:-}
+      AI5G_CAMERA_SAMPLE_SECONDS: ${AI5G_CAMERA_SAMPLE_SECONDS:-5}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data
+      - ./reports:/app/reports
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    build: .
+    command: python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data
+      - ./reports:/app/reports
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

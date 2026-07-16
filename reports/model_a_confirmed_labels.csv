@@ -1,0 +1,1 @@
+﻿candidate_id,base_station,sector,candidate_timestamp,model_prediction,model_score,candidate_type,queue_type,sampling_weight,review_decision,ground_truth_label,confirmed_fault_type,label_source,alarm_id,evidence_reference,review_notes,reviewer,reviewed_at,created_at,updated_at,source_snapshot_json
