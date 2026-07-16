@@ -584,6 +584,8 @@ def finalize_fire_smoke_checkpoint(
     workers: int = 0,
     base_model: str | Path = PROJECT_ROOT / "models" / "yolo11n.pt",
     interruption_reason: str | None = None,
+    training_status: str | None = None,
+    previous_epochs_completed: int = 0,
 ) -> dict[str, Any]:
     if not FIRE_SMOKE_AUDIT_PATH.exists():
         raise FileNotFoundError(f"Cached dataset audit not found: {FIRE_SMOKE_AUDIT_PATH}")
@@ -655,7 +657,9 @@ def finalize_fire_smoke_checkpoint(
         "map50_95": _metric(getattr(box, "map", None)),
         "per_class": _per_class_metrics(validation),
         "epochs_requested": epochs_requested,
-        "epochs_completed": _completed_epochs(run_path),
+        "stage_epochs_completed": _completed_epochs(run_path),
+        "previous_epochs_completed": previous_epochs_completed,
+        "epochs_completed": previous_epochs_completed + _completed_epochs(run_path),
         "time_limit_hours": time_hours,
         "image_size": image_size,
         "batch": batch,
@@ -663,7 +667,8 @@ def finalize_fire_smoke_checkpoint(
         "audit_reused": True,
         "device": torch.cuda.get_device_name(0) if device == 0 else "CPU",
         "run_directory": str(run_path),
-        "training_status": (
+        "training_status": training_status
+        or (
             "checkpoint_finalized_after_interruption"
             if interruption_reason
             else "checkpoint_finalized"
@@ -681,6 +686,76 @@ def finalize_fire_smoke_checkpoint(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return summary
+
+
+def fine_tune_fire_smoke_training(
+    dataset: str | Path,
+    checkpoint: str | Path,
+    *,
+    time_hours: float = 0.5,
+    image_size: int = 640,
+    batch: int = 8,
+    workers: int = 0,
+) -> dict[str, Any]:
+    checkpoint_path = Path(checkpoint).resolve()
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(f"Fine-tune checkpoint not found: {checkpoint_path}")
+    if time_hours <= 0:
+        raise ValueError("Fine-tune time limit must be positive")
+
+    source_yaml = discover_dataset_yaml(dataset)
+    runtime_config = yaml.safe_load(source_yaml.read_text(encoding="utf-8")) or {}
+    runtime_config["path"] = str(_dataset_root(runtime_config, source_yaml))
+    yaml_path = Path(runtime_config["path"]) / "ai5g_data.yaml"
+    yaml_path.write_text(
+        yaml.safe_dump(runtime_config, sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+    )
+    previous_epochs = 0
+    if FIRE_SMOKE_TRAINING_PATH.exists():
+        previous_report = json.loads(
+            FIRE_SMOKE_TRAINING_PATH.read_text(encoding="utf-8")
+        )
+        previous_epochs = int(previous_report.get("epochs_completed", 0))
+
+    device: int | str = 0 if torch.cuda.is_available() else "cpu"
+    model = YOLO(str(checkpoint_path))
+    train_result = model.train(
+        data=str(yaml_path),
+        epochs=50,
+        time=time_hours,
+        imgsz=image_size,
+        batch=batch,
+        workers=workers,
+        device=device,
+        project=str(PROJECT_ROOT / "runs" / "fire_smoke"),
+        name="fire_smoke_yolo11n_stage2",
+        exist_ok=True,
+        optimizer="AdamW",
+        lr0=0.001,
+        warmup_epochs=1.0,
+        mosaic=0.0,
+        close_mosaic=0,
+        cache=False,
+        seed=42,
+        deterministic=True,
+        patience=10,
+        amp=True,
+        val=True,
+        plots=True,
+    )
+    return finalize_fire_smoke_checkpoint(
+        dataset,
+        Path(train_result.save_dir),
+        epochs_requested=50,
+        time_hours=time_hours,
+        image_size=image_size,
+        batch=batch,
+        workers=workers,
+        base_model=checkpoint_path,
+        training_status="stage2_time_limited_completed",
+        previous_epochs_completed=previous_epochs,
+    )
 
 
 def train_fire_smoke_model(

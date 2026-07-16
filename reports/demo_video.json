@@ -1,0 +1,17 @@
+{
+  "output_path": "D:\\Codex\\outputs\\AI_5G_demo_cn.mp4",
+  "sha256": "9104cd5d0ac9557697de833b073b40cbf9327d2cde58e8591013e64305e7eca0",
+  "size_bytes": 29746681,
+  "generated_at": "2026-07-16T16:55:31.591346+08:00",
+  "voice": "Microsoft Huihui Desktop",
+  "audio_track": true,
+  "captioned": true,
+  "segments": 5,
+  "frames_written_before_mux": 3417,
+  "frame_count": 3417,
+  "fps": 24.0,
+  "width": 1280,
+  "height": 720,
+  "duration_seconds": 142.375,
+  "minimum_sample_stddev": 10.505914921271895
+}

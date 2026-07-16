@@ -1,0 +1,216 @@
+{
+  "opencv_version": "5.0.0",
+  "pipeline": [
+    "resolution",
+    "exposure",
+    "contrast",
+    "sharpness",
+    "noise",
+    "color_cast",
+    "entropy_and_edges",
+    "fixed_camera_comparison"
+  ],
+  "quality": {
+    "width": 1280,
+    "height": 720,
+    "megapixels": 0.922,
+    "brightness": 20.67,
+    "contrast": 48.49,
+    "dynamic_range": 142.0,
+    "dark_pixel_ratio": 0.8197,
+    "bright_pixel_ratio": 0.0063,
+    "blur_score": 292.66,
+    "edge_density": 0.1043,
+    "entropy": 3.311,
+    "noise_score": 0.32,
+    "color_cast_score": 0.107,
+    "flat_region_ratio": 0.7101,
+    "quality_score": 72,
+    "quality_status": "warning",
+    "quality_flags": [
+      "too_dark"
+    ],
+    "flag_severity": {
+      "too_dark": "critical"
+    },
+    "local_exposure_regions": [
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          0,
+          0,
+          320,
+          240
+        ],
+        "clipped_ratio": 0.9859
+      },
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          960,
+          0,
+          1280,
+          240
+        ],
+        "clipped_ratio": 0.9969
+      },
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          0,
+          240,
+          320,
+          480
+        ],
+        "clipped_ratio": 1.0
+      },
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          960,
+          240,
+          1280,
+          480
+        ],
+        "clipped_ratio": 0.9428
+      },
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          0,
+          480,
+          320,
+          720
+        ],
+        "clipped_ratio": 0.9989
+      },
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          320,
+          480,
+          640,
+          720
+        ],
+        "clipped_ratio": 0.9965
+      },
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          640,
+          480,
+          960,
+          720
+        ],
+        "clipped_ratio": 0.9371
+      },
+      {
+        "issue": "dark_region",
+        "bbox_xyxy": [
+          960,
+          480,
+          1280,
+          720
+        ],
+        "clipped_ratio": 0.9502
+      }
+    ],
+    "suitable_for_detection": false
+  },
+  "scene_comparison": null,
+  "domain_alerts": [
+    "camera_exposure_abnormal",
+    "fire_or_smoke"
+  ],
+  "thresholds": {
+    "minimum_width": 640,
+    "minimum_height": 480,
+    "minimum_brightness": 45.0,
+    "maximum_brightness": 220.0,
+    "dark_pixel_value": 25,
+    "bright_pixel_value": 245,
+    "maximum_clipped_ratio": 0.65,
+    "minimum_contrast": 25.0,
+    "minimum_dynamic_range": 70.0,
+    "minimum_blur_score": 80.0,
+    "maximum_noise_score": 18.0,
+    "maximum_color_cast": 0.35,
+    "minimum_entropy": 3.2,
+    "minimum_edge_density": 0.012,
+    "maximum_flat_region_ratio": 0.88,
+    "local_clipped_ratio": 0.85,
+    "scene_change_ratio": 0.05,
+    "illumination_delta": 25.0
+  },
+  "processing_ms": 46.42,
+  "scientific_boundary": "OpenCV rules identify image-quality and fixed-camera change candidates; they do not identify a confirmed equipment fault or fire/smoke class.",
+  "model_path": "C:\\Users\\LEGION\\Desktop\\AI_5G\\models\\fire_smoke_yolo11n.pt",
+  "model_scope": "specialized_fire_smoke",
+  "site_validation_status": "not_started",
+  "yolo_enabled": true,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "confidence_threshold": 0.35,
+  "detection_count": 5,
+  "observed_classes": [
+    "fire",
+    "smoke"
+  ],
+  "detections": [
+    {
+      "class_id": 1,
+      "class_name": "fire",
+      "confidence": 0.6196,
+      "bbox_xyxy": [
+        871.3,
+        428.5,
+        1036.0,
+        509.8
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "fire",
+      "confidence": 0.5287,
+      "bbox_xyxy": [
+        687.1,
+        177.9,
+        748.7,
+        247.5
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "smoke",
+      "confidence": 0.5163,
+      "bbox_xyxy": [
+        356.2,
+        39.7,
+        1017.5,
+        376.2
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "fire",
+      "confidence": 0.494,
+      "bbox_xyxy": [
+        605.9,
+        299.6,
+        742.0,
+        376.3
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "fire",
+      "confidence": 0.4078,
+      "bbox_xyxy": [
+        479.4,
+        287.5,
+        745.5,
+        384.0
+      ]
+    }
+  ],
+  "inference_ms": 95.12
+}

@@ -59,7 +59,7 @@ h'  = bottom - top
 | 随机种子 | 42，确定性模式 |
 | 最佳权重选择 | 按验证集最佳检查点，不使用最后一轮冒充最佳 |
 
-长训练在第 5 轮接近结束时因主机 RAM 和页面文件压力中断，4 轮结果已完整写入 `results.csv`。系统保留验证集最佳检查点并通过独立收尾流程完成测试，状态明确记录为 `checkpoint_finalized_after_interruption`，没有把中断伪装成完整 50 轮训练。
+第一阶段在第 5 轮接近结束时因主机 RAM 和页面文件压力中断，4 轮结果已完整写入 `results.csv`。随后从第一阶段验证集最佳权重启动独立第二阶段微调：批量降为 8、`workers=0`、关闭 Mosaic，使用 AdamW 限时训练 30 分钟并正常完成 3 轮。两阶段共完成 7 轮，最终状态为 `stage2_time_limited_completed`，没有把中断或未运行的轮次写成已完成。
 
 ## 5. 独立测试结果
 
@@ -67,11 +67,13 @@ h'  = bottom - top
 
 | 类别 | Precision | Recall | mAP50 | mAP50-95 |
 |---|---:|---:|---:|---:|
-| 总体 | 0.476 | 0.466 | 0.430 | 0.187 |
-| 烟雾 | 0.539 | 0.433 | 0.444 | 0.198 |
-| 火焰 | 0.412 | 0.498 | 0.415 | 0.176 |
+| 总体 | 0.598 | 0.523 | 0.568 | 0.288 |
+| 烟雾 | 0.630 | 0.579 | 0.619 | 0.324 |
+| 火焰 | 0.566 | 0.466 | 0.517 | 0.253 |
 
-制品：`models/fire_smoke_yolo11n.pt`，大小 15,911,905 字节，SHA-256 为 `a88611ee4524a97d543524b924bbca2a9e2d7cc8159785c5efeee38e3585dbfb`。机器可读指标见 `reports/fire_smoke_training.json`。
+制品：`models/fire_smoke_yolo11n.pt`，大小 5,443,674 字节，SHA-256 为 `7068955efbfc4ecfc7a045e51a3c7b2dbcc1159ecb6ea52d50fd2b6c508dedac`。机器可读指标见 `reports/fire_smoke_training.json`。
+
+项目视觉管线已使用该制品对 D-Fire 测试图片 `AoF07718.jpg` 完成 GPU 推理，输出 5 个 `fire`/`smoke` 候选，推理约 95 毫秒；OpenCV 同时将夜间过暗标为图像质量风险。示例见 `docs/assets/fire_smoke_inference.jpg` 和 `reports/fire_smoke_inference_example.json`。
 
 ## 6. 部署口径与下一步
 

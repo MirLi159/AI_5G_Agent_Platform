@@ -85,7 +85,8 @@
   - [x] Dockerfile 与 Compose 双服务描述（本机未安装 Docker，尚未构建镜像）
   - [x] Windows/Python 3.14 持续集成
   - [x] Streamlit 桌面截图与三分钟演示脚本
-  - [ ] 录制带讲解的演示视频
+  - [x] 生成带中文字幕和中文旁白的自动演示视频
+  - [ ] 按个人答辩风格录制真人出镜或真人旁白版本
 - [ ] 真实设备接入
   - [x] KPI 文件目录与 HTTPS CSV 连接器
   - [x] RTSP/RTSPS/HTTP 摄像头抓帧、超时和凭据脱敏

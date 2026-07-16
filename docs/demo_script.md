@@ -1,5 +1,17 @@
 # AI_5G 三分钟演示脚本
 
+## 自动成片
+
+运行 `python scripts/build_demo_video.py` 可根据最新界面截图生成带中文字幕和中文旁白的演示视频：
+
+- 输出：`D:\Codex\outputs\AI_5G_demo_cn.mp4`
+- 当前时长：约 2 分 22 秒
+- 画面：1280 x 720，24 FPS
+- 旁白：Windows `Microsoft Huihui Desktop`
+- 机器审计：`reports/demo_video.json`
+
+下面的三分钟脚本仍可用于真人录屏或答辩现场讲解。
+
 ## 0:00-0:25 项目定位
 
 打开综合诊断页，说明系统不是单纯调用大模型，而是包含真实 5G 数据清洗、三类机器学习模型、OpenCV/YOLO、Agent 证据审计、API 和数据库。

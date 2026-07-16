@@ -12,6 +12,8 @@
 
 ![OpenCV 与 GPU YOLO 视觉巡检](docs/assets/vision_inspection.png)
 
+![烟火专用 YOLO 真实测试图推理](docs/assets/fire_smoke_inference.jpg)
+
 ## 设备接入与服务化
 
 - `src/device_connectors.py` 提供 KPI 文件目录、流式 HTTPS CSV 和 RTSP/RTSPS/HTTP 摄像头抓帧底座，输出来源哈希并隐藏 URL 中的账号、密码和查询参数。
@@ -106,7 +108,7 @@ select_kpi_model
 | B1 | SpotLight 完整集 185,435 行；按实验运行分组 OOF；18 个冻结测试运行 | 正式 RF：Precision 0.433、Recall 0.326、F1 0.371、ROC-AUC 0.848；运行级 F1 95% 区间 0.207-0.506；事件 F1 0.356 | 时序 HGB 在 OOF 上胜出但冻结测试 F1 仅 0.360，未晋级；该测试集在本轮晋级判断后已消耗，不能继续用于调参 |
 | B2 | SHIELD Dataset v1；官方 r0 LSTM；标签文件审计 | 649 个窗口中 175 个超过 0.5，合并为 8 个候选事件；67.5% 窗口靠近阈值；50.2% 特征处于极端缩放区 | 发布包没有逐窗口标签或攻击时间表，不计算 Accuracy/F1；输入与官方 scaler 训练分布明显偏移，输出仅作干扰候选 |
 | Agent | 4 个确定性证据契约场景 | 状态判断、拒答行为和来源完整性均为 100%，无不受支持的“已确认”结论 | 这是逻辑契约测试，不代表现场故障诊断准确率 |
-| 视觉 | OpenCV、通用 YOLO11n 与 D-Fire 专用烟火 YOLO11n | D-Fire 测试集：Precision 0.476、Recall 0.466、mAP50 0.430、mAP50-95 0.187；烟雾 mAP50 0.444，火焰 mAP50 0.415 | 4 个完整训练轮次的公开数据基线；尚无机房现场样本，不宣称现场烟火准确率 |
+| 视觉 | OpenCV、通用 YOLO11n 与 D-Fire 专用烟火 YOLO11n | D-Fire 测试集：Precision 0.598、Recall 0.523、mAP50 0.568、mAP50-95 0.288；烟雾 mAP50 0.619，火焰 mAP50 0.517 | 两阶段共 7 个完整训练轮次的公开数据基线；尚无机房现场样本，不宣称现场烟火准确率 |
 | 测试 | 模型、时序评估、漂移、路由、Agent、API、连接器、数据库和 UI | 80 passed | 三条真实数据链路、模型 A 三基线、B1 冠军/挑战者隔离、B2 标签边界、Agent 证据契约、流式上传与 Streamlit 均纳入回归测试 |
 
 详细数据审计见 [docs/data_sources.md](docs/data_sources.md)，烟火数据与模型报告见 [docs/fire_smoke_model.md](docs/fire_smoke_model.md)，开发状态见 [docs/task_tree.md](docs/task_tree.md)。
@@ -160,11 +162,13 @@ cd C:\Users\LEGION\Desktop\AI_5G
 .\.venv\Scripts\Activate.ps1
 python -m pytest -q
 python scripts\run_vision_inspection.py
+python scripts\build_demo_video.py
 python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 python -m streamlit run app.py
 ```
 
 浏览器打开 Streamlit `http://localhost:8501`，FastAPI 交互文档位于 `http://localhost:8000/docs`。
+自动中文字幕与中文旁白演示视频输出到 `D:\Codex\outputs\AI_5G_demo_cn.mp4`。
 
 ## 从数据源复现
 

@@ -12,6 +12,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.fire_smoke_training import (
     audit_fire_smoke_dataset,
     finalize_fire_smoke_checkpoint,
+    fine_tune_fire_smoke_training,
     prepare_fire_smoke_dataset,
     train_fire_smoke_model,
 )
@@ -33,6 +34,11 @@ def parse_args() -> argparse.Namespace:
         "--finalize-run",
         type=Path,
         help="Evaluate and publish best.pt from an interrupted or completed run.",
+    )
+    parser.add_argument(
+        "--fine-tune-checkpoint",
+        type=Path,
+        help="Start a memory-safe stage-2 run from validated checkpoint weights.",
     )
     parser.add_argument(
         "--interruption-reason",
@@ -58,7 +64,16 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    if args.finalize_run:
+    if args.fine_tune_checkpoint:
+        result = fine_tune_fire_smoke_training(
+            args.dataset,
+            args.fine_tune_checkpoint,
+            time_hours=args.time_hours or 0.5,
+            image_size=args.image_size,
+            batch=args.batch,
+            workers=args.workers,
+        )
+    elif args.finalize_run:
         result = finalize_fire_smoke_checkpoint(
             args.dataset,
             args.finalize_run,
