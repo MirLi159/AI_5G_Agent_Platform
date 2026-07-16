@@ -197,7 +197,7 @@ def fault_name(value: str) -> str:
     return FAULT_LABELS.get(value, value)
 
 
-def render_fault_chart(fault_counts: dict) -> None:
+def render_fault_chart(fault_counts: dict, *, key: str) -> None:
     if not fault_counts:
         st.info("未检出异常记录。")
         return
@@ -225,7 +225,7 @@ def render_fault_chart(fault_counts: dict) -> None:
         height=320,
         margin=dict(l=10, r=10, t=10, b=10),
     )
-    st.plotly_chart(figure, width="stretch")
+    st.plotly_chart(figure, width="stretch", key=key)
 
 
 def render_report(state: dict) -> None:
@@ -250,7 +250,10 @@ def render_report(state: dict) -> None:
     left, right = st.columns([1.05, 0.95])
     with left:
         st.subheader("异常分布")
-        render_fault_chart(kpi.get("fault_counts", {}))
+        render_fault_chart(
+            kpi.get("fault_counts", {}),
+            key=f"diagnosis_fault_chart_{report.report_id}",
+        )
     with right:
         annotated_path = state.get("annotated_image_path")
         if annotated_path and Path(annotated_path).exists():
@@ -541,7 +544,10 @@ with kpi_tab:
         metrics[2].metric("模型异常", summary["ml_anomaly_count"])
         metrics[3].metric("异常率", f"{summary['ml_anomaly_rate']:.1%}")
         st.caption(MODEL_LABELS.get(summary["model_key"], summary["model_name"]))
-        render_fault_chart(summary["fault_counts"])
+        render_fault_chart(
+            summary["fault_counts"],
+            key=f"kpi_fault_chart_{summary['model_key']}",
+        )
         st.subheader("高分记录")
         display_columns = [
             name
@@ -618,7 +624,11 @@ with monitor_tab:
                     height=390, margin=dict(l=10, r=10, t=20, b=10)
                 )
                 trend_figure.update_yaxes(tickformat=".1%")
-                st.plotly_chart(trend_figure, width="stretch")
+                st.plotly_chart(
+                    trend_figure,
+                    width="stretch",
+                    key="model_a_daily_anomaly_trend",
+                )
 
             with drift_tab:
                 selected_split = st.segmented_control(
@@ -658,7 +668,11 @@ with monitor_tab:
                 drift_figure.update_layout(
                     height=520, margin=dict(l=10, r=10, t=20, b=10)
                 )
-                st.plotly_chart(drift_figure, width="stretch")
+                st.plotly_chart(
+                    drift_figure,
+                    width="stretch",
+                    key="model_a_feature_drift",
+                )
                 st.dataframe(
                     drift_view[
                         [
@@ -694,7 +708,11 @@ with monitor_tab:
                     height=470, margin=dict(l=10, r=10, t=20, b=10)
                 )
                 cell_figure.update_xaxes(tickformat=".0%")
-                st.plotly_chart(cell_figure, width="stretch")
+                st.plotly_chart(
+                    cell_figure,
+                    width="stretch",
+                    key="model_a_top_cells",
+                )
 
             with review_tab:
                 review_columns = [
@@ -814,7 +832,11 @@ with monitor_tab:
                             height=390, margin=dict(l=10, r=10, t=20, b=10)
                         )
                         rate_figure.update_yaxes(tickformat=".1%")
-                        st.plotly_chart(rate_figure, width="stretch")
+                        st.plotly_chart(
+                            rate_figure,
+                            width="stretch",
+                            key="model_a_benchmark_anomaly_rates",
+                        )
 
                         metrics_view = benchmark_metrics[
                             [
@@ -867,7 +889,11 @@ with monitor_tab:
                             height=430, margin=dict(l=10, r=10, t=30, b=10)
                         )
                         daily_figure.update_yaxes(tickformat=".1%")
-                        st.plotly_chart(daily_figure, width="stretch")
+                        st.plotly_chart(
+                            daily_figure,
+                            width="stretch",
+                            key="model_a_benchmark_daily_rates",
+                        )
                         st.caption(
                             "Autoencoder 的测试-训练变化和每日波动最小，说明本次实验中"
                             "行为更稳定；这不代表它更准确。"
@@ -904,7 +930,11 @@ with monitor_tab:
                             height=390, margin=dict(l=10, r=10, t=20, b=10)
                         )
                         overlap_figure.update_yaxes(tickformat=".0%", range=[0, 0.5])
-                        st.plotly_chart(overlap_figure, width="stretch")
+                        st.plotly_chart(
+                            overlap_figure,
+                            width="stretch",
+                            key="model_a_benchmark_overlap",
+                        )
 
                         overlap_table = overlap_view[
                             [
@@ -959,7 +989,11 @@ with monitor_tab:
                         time_figure.update_layout(
                             height=390, margin=dict(l=10, r=10, t=20, b=10)
                         )
-                        st.plotly_chart(time_figure, width="stretch")
+                        st.plotly_chart(
+                            time_figure,
+                            width="stretch",
+                            key="model_a_benchmark_runtime",
+                        )
 
                         resource_view = benchmark_metrics[
                             [
@@ -1017,7 +1051,11 @@ with monitor_tab:
                         loss_figure.update_layout(
                             height=390, margin=dict(l=10, r=10, t=30, b=10)
                         )
-                        st.plotly_chart(loss_figure, width="stretch")
+                        st.plotly_chart(
+                            loss_figure,
+                            width="stretch",
+                            key="model_a_autoencoder_loss",
+                        )
 
                     with labels_tab:
                         reviews = list_model_a_reviews()
@@ -1158,7 +1196,11 @@ with evidence_tab:
                 distribution_figure.update_layout(
                     height=520, margin=dict(l=10, r=10, t=20, b=10)
                 )
-                st.plotly_chart(distribution_figure, width="stretch")
+                st.plotly_chart(
+                    distribution_figure,
+                    width="stretch",
+                    key="model_a_evidence_distribution",
+                )
                 distribution_table = distribution[
                     ["proxy_fault_class_zh", "rows", "events", "row_share"]
                 ].copy()
@@ -1839,7 +1881,11 @@ with b1_tab:
                     height=390, margin=dict(l=10, r=10, t=20, b=10)
                 )
                 metric_figure.update_yaxes(range=[0, 1])
-                st.plotly_chart(metric_figure, width="stretch")
+                st.plotly_chart(
+                    metric_figure,
+                    width="stretch",
+                    key="model_b1_scenario_metrics",
+                )
                 st.dataframe(
                     metric_view[
                         [
@@ -1886,7 +1932,11 @@ with b1_tab:
                 matrix_figure.update_layout(
                     height=430, margin=dict(l=10, r=10, t=20, b=10)
                 )
-                st.plotly_chart(matrix_figure, width="stretch")
+                st.plotly_chart(
+                    matrix_figure,
+                    width="stretch",
+                    key="model_b1_confusion_matrix",
+                )
 
             with importance_tab:
                 selected_model = st.segmented_control(
@@ -1915,7 +1965,11 @@ with b1_tab:
                 feature_figure.update_layout(
                     height=620, margin=dict(l=10, r=10, t=20, b=10)
                 )
-                st.plotly_chart(feature_figure, width="stretch")
+                st.plotly_chart(
+                    feature_figure,
+                    width="stretch",
+                    key="model_b1_feature_importance",
+                )
 
             with source_tab:
                 source_view = source_metrics.copy()
@@ -1954,7 +2008,11 @@ with b1_tab:
                 source_figure.update_layout(
                     height=470, margin=dict(l=10, r=10, t=20, b=10)
                 )
-                st.plotly_chart(source_figure, width="stretch")
+                st.plotly_chart(
+                    source_figure,
+                    width="stretch",
+                    key="model_b1_source_confusion",
+                )
 
             with operation_tab:
                 st.write("算法仅使用按实验运行分组的训练集 OOF 结果进行选择。")
@@ -2074,7 +2132,11 @@ with b2_tab:
                 threshold_figure.update_layout(
                     height=390, margin=dict(l=10, r=10, t=20, b=10)
                 )
-                st.plotly_chart(threshold_figure, width="stretch")
+                st.plotly_chart(
+                    threshold_figure,
+                    width="stretch",
+                    key="model_b2_threshold_sensitivity",
+                )
                 st.caption("持续告警为 5 个窗口中至少 3 个命中，只用于事件汇总，未使用标签调优。")
             with b2_label_tab:
                 st.write(b2_audit["conclusion"])

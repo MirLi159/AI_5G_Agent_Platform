@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -7,7 +8,12 @@ from src.schemas import DiagnosisReport, ModelAReview
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATABASE_PATH = PROJECT_ROOT / "data" / "ai5g.db"
+_DATABASE_PATH_OVERRIDE = os.getenv("AI5G_DATABASE_PATH")
+DATABASE_PATH = (
+    Path(_DATABASE_PATH_OVERRIDE).expanduser()
+    if _DATABASE_PATH_OVERRIDE
+    else PROJECT_ROOT / "data" / "ai5g.db"
+)
 
 
 def connect(path: Path = DATABASE_PATH) -> sqlite3.Connection:

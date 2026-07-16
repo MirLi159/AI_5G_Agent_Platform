@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -9,7 +10,12 @@ from src.schemas import DiagnosisReport
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-REPORTS_DIR = PROJECT_ROOT / "reports"
+_REPORTS_DIR_OVERRIDE = os.getenv("AI5G_REPORTS_DIR")
+REPORTS_DIR = (
+    Path(_REPORTS_DIR_OVERRIDE).expanduser()
+    if _REPORTS_DIR_OVERRIDE
+    else PROJECT_ROOT / "reports"
+)
 FAULT_LABELS = {
     "weak_coverage": "弱覆盖",
     "interference": "无线干扰",

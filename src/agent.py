@@ -11,13 +11,12 @@ from src.agent_evidence import assess_diagnostic_evidence
 from src.fault_knowledge import entries_for_faults
 from src.kpi_analysis import analyze_kpi_file
 from src.model_router import detect_model_from_file
-from src.report_generator import create_report, save_report
+from src.report_generator import REPORTS_DIR, create_report, save_report
 from src.schemas import DiagnosisReport
 from src.vision_inspector import VisionInspector, load_image
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-REPORTS_DIR = PROJECT_ROOT / "reports"
 VISION_INSPECTOR = VisionInspector()
 
 
