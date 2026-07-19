@@ -50,7 +50,7 @@
   - [x] 模型 B1 混淆矩阵与特征重要性
   - [x] Agent 平台/无线/网络/混合来源提示
   - [x] Agent 确定性证据契约评估
-  - [x] 80 项模型、数据适配、时序评估、OpenCV、路由、Agent、API、连接器、数据库和 UI 测试
+  - [x] 85 项模型、数据适配、时序评估、OpenCV、虚拟 5G、路由、Agent、API、连接器、数据库和 UI 测试
   - [x] 数据来源、限制和简历口径说明
 
 ## B. 下一阶段增强
@@ -82,11 +82,18 @@
   - [ ] 使用真实机房摄像头样本完成外部验证和第二轮微调
 - [ ] 工程增强
   - [x] FastAPI 只读诊断服务、API Key、上传限额与流式落盘
-  - [x] Dockerfile 与 Compose 双服务描述（本机未安装 Docker，尚未构建镜像）
+  - [x] Dockerfile 与 Compose 双服务描述（Docker Desktop 已验证，项目镜像构建待单独验收）
   - [x] Windows/Python 3.14 持续集成
   - [x] Streamlit 桌面截图与三分钟演示脚本
   - [x] 生成带中文字幕和中文旁白的自动演示视频
   - [ ] 按个人答辩风格录制真人出镜或真人旁白版本
+- [ ] 虚拟 5G 实验增强
+  - [x] Docker Desktop、WSL2 与 Ubuntu-22.04 集成
+  - [x] Open5GS 低内存核心服务、订阅用户和 4 个 Prometheus 目标验收
+  - [x] UERANSIM gNB/UE 注册、PDU Session 和用户面连通
+  - [x] Open5GS/UERANSIM 运行态 KPI、来源审计、质量评分和 Streamlit 接入
+  - [x] 干净停止后的一键启动与 14 个必要容器端到端健康检查
+  - [ ] 升级 srsRAN + GNU Radio/ZMQ，引入可控无线信道与物理层实验
 - [ ] 真实设备接入
   - [x] KPI 文件目录与 HTTPS CSV 连接器
   - [x] RTSP/RTSPS/HTTP 摄像头抓帧、超时和凭据脱敏

@@ -17,11 +17,12 @@
 ## 设备接入与服务化
 
 - `src/device_connectors.py` 提供 KPI 文件目录、流式 HTTPS CSV 和 RTSP/RTSPS/HTTP 摄像头抓帧底座，输出来源哈希并隐藏 URL 中的账号、密码和查询参数。
+- `src/virtual_5g_adapter.py` 从 Open5GS Prometheus、Docker、UERANSIM 日志、UE TUN 计数和 ICMP 探针采集运行态 KPI，并保留跨来源矛盾与科学边界。
 - `src/api.py` 提供 `/health`、`/connectors/readiness`、`/diagnose/kpi`、`/inspect/image` 和 `/reports/{id}`；大 KPI 上传采用流式落盘，不会一次性装入内存。
 - `Dockerfile` 与 `compose.yaml` 描述 FastAPI 和 Streamlit 双服务，`.github/workflows/ci.yml` 执行 Windows/Python 3.14 回归测试。
 - 当前是只读接入底座。接通真实设备仍需厂商型号、接口/YANG/MIB、只读账号、字段字典、RTSP 地址和现场网络条件。
 
-完整路线、协议选择、安全要求和分阶段验收见 [设备与摄像头接入方案](docs/device_integration_plan.md)，演示顺序见 [三分钟演示脚本](docs/demo_script.md)。
+完整路线、协议选择、安全要求和分阶段验收见 [设备与摄像头接入方案](docs/device_integration_plan.md)，虚拟核心网见 [Open5GS + UERANSIM 实验说明](docs/virtual_5g_lab.md)，演示顺序见 [三分钟演示脚本](docs/demo_script.md)。
 
 ## 已实现功能
 
@@ -109,7 +110,8 @@ select_kpi_model
 | B2 | SHIELD Dataset v1；官方 r0 LSTM；标签文件审计 | 649 个窗口中 175 个超过 0.5，合并为 8 个候选事件；67.5% 窗口靠近阈值；50.2% 特征处于极端缩放区 | 发布包没有逐窗口标签或攻击时间表，不计算 Accuracy/F1；输入与官方 scaler 训练分布明显偏移，输出仅作干扰候选 |
 | Agent | 4 个确定性证据契约场景 | 状态判断、拒答行为和来源完整性均为 100%，无不受支持的“已确认”结论 | 这是逻辑契约测试，不代表现场故障诊断准确率 |
 | 视觉 | OpenCV、通用 YOLO11n 与 D-Fire 专用烟火 YOLO11n | D-Fire 测试集：Precision 0.598、Recall 0.523、mAP50 0.568、mAP50-95 0.288；烟雾 mAP50 0.619，火焰 mAP50 0.517 | 两阶段共 7 个完整训练轮次的公开数据基线；尚无机房现场样本，不宣称现场烟火准确率 |
-| 测试 | 模型、时序评估、漂移、路由、Agent、API、连接器、数据库和 UI | 80 passed | 三条真实数据链路、模型 A 三基线、B1 冠军/挑战者隔离、B2 标签边界、Agent 证据契约、流式上传与 Streamlit 均纳入回归测试 |
+| 虚拟 5G | Open5GS 核心网 + UERANSIM gNB/UE | 低内存配置下 14/14 个必要容器运行，gNB/UE/SMF/UPF 会话均为 1，UE 到 UPF 网关 0% 丢包 | WebUI、NSSF 和 Grafana 为可选服务；运行态观测不是随机数据，也不是商用 PM 或真实射频测量 |
+| 测试 | 模型、时序评估、漂移、路由、Agent、API、连接器、数据库和 UI | 85 passed | 三条真实数据链路、模型 A 三基线、B1 冠军/挑战者隔离、B2 标签边界、虚拟 5G 质检、Agent 证据契约、流式上传与 Streamlit 均纳入回归测试 |
 
 详细数据审计见 [docs/data_sources.md](docs/data_sources.md)，烟火数据与模型报告见 [docs/fire_smoke_model.md](docs/fire_smoke_model.md)，开发状态见 [docs/task_tree.md](docs/task_tree.md)。
 
@@ -131,6 +133,7 @@ AI_5G/
 │  ├─ model_a_validation.py       PSI/KS 漂移、聚合、解释与复核队列
 │  ├─ model_router.py             CSV 字段自动路由
 │  ├─ kpi_analysis.py             统一分析接口与风险分级
+│  ├─ virtual_5g_adapter.py        Open5GS/UERANSIM 运行态 KPI 与质量审计
 │  ├─ opencv_inspector.py         可解释图像质检与固定机位差分
 │  ├─ vision_inspector.py         OpenCV + 可选 YOLO 编排
 │  ├─ fire_smoke_training.py      D-Fire 审计、清洗、训练与检查点收尾
@@ -142,6 +145,7 @@ AI_5G/
 │  └─ database.py                 SQLite 历史
 ├─ scripts/download_spotlight_full.py  SpotLight 断点下载与 SHA-256 清单
 ├─ scripts/run_vision_inspection.py    OpenCV/YOLO 命令行巡检入口
+├─ scripts/collect_virtual_5g_kpi.py   虚拟 5G 运行态单次采集入口
 ├─ scripts/run_model_a_evidence_review.py  模型 A 全量自动证据审查
 ├─ scripts/train_model_a_benchmark.py  模型 A 三基线独立复现实验
 ├─ scripts/evaluate_agent.py      Agent 证据契约评估
@@ -158,9 +162,10 @@ AI_5G/
 项目已在 Windows 11、Python 3.14.5、RTX 4060 Laptop GPU 上验证。
 
 ```powershell
-cd C:\Users\LEGION\Desktop\AI_5G
+cd D:\AI_Projects\AI_5G
 .\.venv\Scripts\Activate.ps1
 python -m pytest -q
+python scripts\collect_virtual_5g_kpi.py
 python scripts\run_vision_inspection.py
 python scripts\build_demo_video.py
 python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
@@ -196,6 +201,7 @@ python -m streamlit run app.py
 ## 关键边界
 
 - 三类数据字段不同，因此是三套模型实例，不能把 B1 模型直接套到商用现网或 SHIELD 字段上。
+- Open5GS/UERANSIM 采集值是虚拟协议实验的真实运行观测，不是随机数据，但也不是商用现网 PM 或真实射频/物理层测量；当前字段不强行送入 A/B1/B2。
 - 模型 A 的“拥塞、无线质量、能耗”输出是基于分位数的候选解释，需要告警、频谱或人工复核。
 - 自动证据审查使用文献约束的弱监督规则替代人工初筛，但不替代外部真实标签；详细公式和边界见 [docs/model_a_evidence_methodology.md](docs/model_a_evidence_methodology.md)。
 - 模型 A 三基线的阈值都只来自训练时间段；异常率、Jaccard 和时间稳定性不能替代真实故障标签上的 Precision、Recall 与 F1。

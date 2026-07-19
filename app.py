@@ -83,6 +83,11 @@ from src.model_b2 import (
     THRESHOLD_SENSITIVITY_PATH as B2_THRESHOLD_SENSITIVITY_PATH,
 )
 from src.model_router import MODEL_LABELS
+from src.virtual_5g_adapter import (
+    OUTPUT_PATH as VIRTUAL_5G_KPI_PATH,
+    SUMMARY_PATH as VIRTUAL_5G_SUMMARY_PATH,
+    collect_and_persist as collect_virtual_5g_kpi,
+)
 from src.vision_inspector import VISION_PIPELINE_VERSION, VisionInspector, decode_image
 
 
@@ -2336,12 +2341,24 @@ with vision_tab:
                 )
 
 with integration_tab:
+    virtual_5g_summary = None
+    if VIRTUAL_5G_SUMMARY_PATH.exists():
+        try:
+            virtual_5g_summary = json.loads(
+                VIRTUAL_5G_SUMMARY_PATH.read_text(encoding="utf-8")
+            )
+        except (OSError, json.JSONDecodeError):
+            virtual_5g_summary = None
+    saved_virtual_snapshot = (
+        virtual_5g_summary.get("latest", {}) if virtual_5g_summary else {}
+    )
     kpi_configured = bool(
         os.getenv("AI5G_KPI_DROP_DIR") or os.getenv("AI5G_KPI_URL")
+        or saved_virtual_snapshot
     )
     camera_configured = bool(os.getenv("AI5G_CAMERA_URL"))
     api_key_configured = bool(os.getenv("AI5G_API_KEY"))
-    readiness_columns = st.columns(4)
+    readiness_columns = st.columns(5)
     readiness_columns[0].metric("KPI 接入", "已配置" if kpi_configured else "待配置")
     readiness_columns[1].metric(
         "摄像头接入", "已配置" if camera_configured else "待配置"
@@ -2350,10 +2367,19 @@ with integration_tab:
         "API 鉴权", "已启用" if api_key_configured else "仅限本机"
     )
     readiness_columns[3].metric(
+        "虚拟 5G", "已采集" if saved_virtual_snapshot else "待采集"
+    )
+    readiness_columns[4].metric(
         "烟火专用模型", "已就绪" if FIRE_SMOKE_MODEL_PATH.exists() else "待训练"
     )
 
     connector_rows = [
+        {
+            "接入对象": "Open5GS + UERANSIM",
+            "协议/方式": "Prometheus / Docker / TUN",
+            "代码状态": "运行态 KPI 已支持",
+            "现场状态": "已采集" if saved_virtual_snapshot else "待启动实验环境",
+        },
         {
             "接入对象": "5G KPI 文件目录",
             "协议/方式": "CSV file drop",
@@ -2380,6 +2406,149 @@ with integration_tab:
         },
     ]
     st.dataframe(pd.DataFrame(connector_rows), width="stretch", hide_index=True)
+
+    st.subheader("虚拟 5G 实验环境")
+    st.caption(
+        "这里采集的是 Open5GS/UERANSIM 当前运行产生的真实观测值，不是随机生成数据；"
+        "但它仍属于协议级虚拟实验环境，不代表商用现网 PM，也不包含真实射频/物理层 KPI。"
+    )
+    if st.button(
+        "采集一次虚拟 5G KPI",
+        key="collect_virtual_5g_kpi",
+        width="stretch",
+    ):
+        try:
+            with st.spinner("正在核验容器、注册、会话、TUN 计数和网络连通性..."):
+                snapshot = collect_virtual_5g_kpi()
+            st.session_state["virtual_5g_snapshot"] = snapshot.model_dump()
+            if snapshot.quality_status == "error":
+                st.error("采集完成，但实验环境未达到可用状态。")
+            elif snapshot.quality_status == "warning":
+                st.warning("采集完成，存在需要保留的数据质量告警。")
+            else:
+                st.success("虚拟 5G 运行态 KPI 采集完成。")
+        except Exception as error:
+            st.error(f"虚拟 5G KPI 采集失败：{error}")
+
+    virtual_snapshot = st.session_state.get(
+        "virtual_5g_snapshot", saved_virtual_snapshot
+    )
+    if virtual_snapshot:
+        status_labels = {
+            "healthy": "健康",
+            "warning": "有警告",
+            "error": "异常",
+        }
+        virtual_columns = st.columns(5)
+        virtual_columns[0].metric(
+            f"数据质量（{virtual_snapshot.get('quality_score', 0)}/100）",
+            status_labels.get(
+                virtual_snapshot.get("quality_status"),
+                virtual_snapshot.get("quality_status", "未知"),
+            ),
+        )
+        virtual_columns[1].metric(
+            "运行容器",
+            (
+                f"{virtual_snapshot.get('running_container_count', 0)}/"
+                f"{virtual_snapshot.get('expected_container_count', 17)}"
+            ),
+        )
+        virtual_columns[2].metric(
+            "gNB / UE",
+            (
+                f"{virtual_snapshot.get('gnb_count', 0)}/"
+                f"{virtual_snapshot.get('ran_ue_count', 0)}"
+            ),
+        )
+        virtual_columns[3].metric(
+            "SMF / UPF 会话",
+            (
+                f"{virtual_snapshot.get('smf_session_count', 0)}/"
+                f"{virtual_snapshot.get('upf_session_count', 0)}"
+            ),
+        )
+        virtual_columns[4].metric(
+            "网关丢包",
+            (
+                f"{virtual_snapshot.get('gateway_ping_loss_pct', 0):.1f}%"
+                if virtual_snapshot.get("gateway_ping_loss_pct") is not None
+                else "无数据"
+            ),
+        )
+
+        runtime_rows = [
+            {
+                "运行态 KPI": "已注册用户",
+                "当前值": virtual_snapshot.get("registered_subscriber_count"),
+                "证据来源": "AMF Prometheus",
+            },
+            {
+                "运行态 KPI": "QoS Flow",
+                "当前值": virtual_snapshot.get("qos_flow_count"),
+                "证据来源": "UPF Prometheus",
+            },
+            {
+                "运行态 KPI": "PFCP 会话",
+                "当前值": virtual_snapshot.get("pfcp_session_count"),
+                "证据来源": "SMF Prometheus",
+            },
+            {
+                "运行态 KPI": "UE 地址",
+                "当前值": virtual_snapshot.get("ue_ipv4"),
+                "证据来源": "uesimtun0",
+            },
+            {
+                "运行态 KPI": "UE TUN 收/发包",
+                "当前值": (
+                    f"{virtual_snapshot.get('ue_tunnel_rx_packets', 0)}/"
+                    f"{virtual_snapshot.get('ue_tunnel_tx_packets', 0)}"
+                ),
+                "证据来源": "Linux sysfs",
+            },
+            {
+                "运行态 KPI": "网关平均 RTT",
+                "当前值": (
+                    f"{virtual_snapshot.get('gateway_ping_average_ms', 0):.3f} ms"
+                    if virtual_snapshot.get("gateway_ping_average_ms") is not None
+                    else None
+                ),
+                "证据来源": "uesimtun0 ICMP",
+            },
+            {
+                "运行态 KPI": "公网平均 RTT",
+                "当前值": (
+                    f"{virtual_snapshot.get('internet_ping_average_ms', 0):.3f} ms"
+                    if virtual_snapshot.get("internet_ping_average_ms") is not None
+                    else None
+                ),
+                "证据来源": "uesimtun0 ICMP",
+            },
+        ]
+        st.dataframe(pd.DataFrame(runtime_rows), width="stretch", hide_index=True)
+
+        virtual_warnings = virtual_snapshot.get("warnings", [])
+        if virtual_warnings:
+            with st.expander("数据质量告警", expanded=True):
+                for warning in virtual_warnings:
+                    st.write(f"- {warning}")
+        st.caption(
+            f"采集时间：{virtual_snapshot.get('timestamp', '未知')}；"
+            f"历史 CSV：{VIRTUAL_5G_KPI_PATH}"
+        )
+        st.download_button(
+            "导出本次运行态 KPI JSON",
+            data=json.dumps(virtual_snapshot, ensure_ascii=False, indent=2),
+            file_name="virtual_5g_kpi_snapshot.json",
+            mime="application/json",
+            key="download_virtual_5g_kpi",
+        )
+        st.info(
+            "当前字段用于验证核心网、注册、会话和用户面链路。"
+            "它与模型 A/B1/B2 的训练字段不同，因此不会被强行送入已有模型。"
+        )
+    else:
+        st.info("启动 Open5GS、nr_gnb 和 nr_ue 后，点击上方按钮采集第一条运行态 KPI。")
 
     model_rows = [
         {

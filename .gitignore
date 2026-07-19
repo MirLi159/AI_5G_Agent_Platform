@@ -1,5 +1,6 @@
 .venv/
 .venv_cpu_backup/
+backups/
 __pycache__/
 *.py[cod]
 
@@ -29,6 +30,7 @@ reports/*predictions*.csv*
 reports/model_a_scores.csv.gz
 reports/model_a_evidence_events.csv
 reports/model_a_evidence_labels.csv.gz
+reports/virtual_5g_kpi_summary.json
 
 *.pt
 *.onnx
