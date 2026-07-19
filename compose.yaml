@@ -2,6 +2,11 @@ services:
   api:
     build: .
     command: python -m uvicorn src.api:app --host 0.0.0.0 --port 8000
+    init: true
+    mem_limit: 1024m
+    mem_reservation: 384m
+    cpus: 2.0
+    pids_limit: 256
     environment:
       AI5G_API_KEY: ${AI5G_API_KEY:-}
       AI5G_KPI_DROP_DIR: ${AI5G_KPI_DROP_DIR:-}
@@ -11,6 +16,7 @@ services:
       AI5G_KPI_VERIFY_TLS: ${AI5G_KPI_VERIFY_TLS:-true}
       AI5G_CAMERA_URL: ${AI5G_CAMERA_URL:-}
       AI5G_CAMERA_SAMPLE_SECONDS: ${AI5G_CAMERA_SAMPLE_SECONDS:-5}
+      AI5G_PROMETHEUS_URL: ${AI5G_PROMETHEUS_URL:-http://host.docker.internal:9090}
     ports:
       - "8000:8000"
     volumes:
@@ -28,10 +34,20 @@ services:
       retries: 3
       start_period: 30s
     restart: unless-stopped
+    stop_grace_period: 15s
 
   web:
     build: .
     command: python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+    init: true
+    mem_limit: 1024m
+    mem_reservation: 384m
+    cpus: 2.0
+    pids_limit: 256
+    environment:
+      AI5G_API_KEY: ${AI5G_API_KEY:-}
+      AI5G_CAMERA_URL: ${AI5G_CAMERA_URL:-}
+      AI5G_PROMETHEUS_URL: ${AI5G_PROMETHEUS_URL:-http://host.docker.internal:9090}
     ports:
       - "8501:8501"
     volumes:
@@ -42,3 +58,4 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+    stop_grace_period: 15s

@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from src.artifact_paths import BENCHMARK_SCORES_PATH
 from src.live_pm_adapter import (
     AUDIT_PATH,
     KEY_COLUMNS,
@@ -13,7 +14,6 @@ from src.live_pm_adapter import (
     normalize_live_pm_frame,
     resolve_source_path,
 )
-from src.model_a_benchmark import SCORES_PATH as BENCHMARK_SCORES_PATH
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

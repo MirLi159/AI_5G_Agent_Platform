@@ -50,7 +50,8 @@
   - [x] 模型 B1 混淆矩阵与特征重要性
   - [x] Agent 平台/无线/网络/混合来源提示
   - [x] Agent 确定性证据契约评估
-  - [x] 85 项模型、数据适配、时序评估、OpenCV、虚拟 5G、路由、Agent、API、连接器、数据库和 UI 测试
+  - [x] 模型、数据适配、时序评估、OpenCV、虚拟 5G、路由、Agent、API、连接器、数据库和 UI 自动测试
+  - [x] PyTorch/Ultralytics/模型 B2 按需加载，OpenBLAS/OpenMP 默认单线程低内存运行
   - [x] 数据来源、限制和简历口径说明
 
 ## B. 下一阶段增强
@@ -93,8 +94,17 @@
   - [x] UERANSIM gNB/UE 注册、PDU Session 和用户面连通
   - [x] Open5GS/UERANSIM 运行态 KPI、来源审计、质量评分和 Streamlit 接入
   - [x] 干净停止后的一键启动与 14 个必要容器端到端健康检查
-  - [ ] 升级 srsRAN + GNU Radio/ZMQ，引入可控无线信道与物理层实验
-- [ ] 真实设备接入
+  - [x] 部署低内存 srsGNB、srsUE 与 GNU Radio ZMQ Broker
+  - [x] srsUE 注册、PDU Session、用户面 ping 与联合内存看门狗验收
+  - [ ] 在 GNU Radio 中增加带参数留痕的衰减、噪声与干扰模块
+- [x] 虚拟摄像头闭环
+  - [x] FFmpeg 640×360/10 FPS 低内存视频源
+  - [x] MediaMTX RTSP、HLS 与本地只读 API
+  - [x] PID 核验、凭据脱敏、状态文件、抓拍和安全停止
+  - [x] Streamlit 运行态、抓拍预览、OpenCV/可选 YOLO 与 Agent 报告
+  - [x] FastAPI 状态、抓拍和视觉 Agent 巡检接口
+  - [x] 93% 主动停止线与 Docker 服务 1 GB 内存上限
+- [ ] 可选真实设备扩展（不属于当前虚拟实验验收条件）
   - [x] KPI 文件目录与 HTTPS CSV 连接器
   - [x] RTSP/RTSPS/HTTP 摄像头抓帧、超时和凭据脱敏
   - [x] 接入准备度页面与设备化路线图
@@ -104,4 +114,4 @@
 
 ## C. 自动执行边界
 
-代码、公开数据清洗、训练、测试、报告和本地服务验证可以自动完成。第三方登录、验证码、付费 API、专有运营商告警、隐私授权或人工故障确认需要真实外部条件，不能伪造完成。
+代码、公开数据清洗、训练、测试、报告、虚拟 5G 和虚拟摄像头验证可以自动完成。真实基站、真实摄像头、第三方登录、验证码、付费 API、专有运营商告警、隐私授权或人工故障确认需要外部条件；它们属于可选扩展，不能用虚拟结果伪造完成。

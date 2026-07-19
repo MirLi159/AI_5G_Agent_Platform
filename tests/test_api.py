@@ -14,8 +14,12 @@ from src.api import (
     diagnose_kpi,
     health,
     inspect_image,
+    inspect_virtual_camera,
     require_api_key,
+    virtual_camera_snapshot,
+    virtual_camera_status,
 )
+from src.device_connectors import CameraSnapshot
 
 
 def test_health_reports_artifact_and_cuda_state() -> None:
@@ -32,6 +36,77 @@ def test_connector_readiness_never_exposes_credentials(monkeypatch) -> None:
     assert payload["camera"]["configured"] is True
     assert payload["credentials_exposed"] is False
     assert "secret" not in str(payload)
+
+
+def test_virtual_camera_status_uses_shared_readiness(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "src.api.virtual_camera_readiness",
+        lambda: {
+            "configured": True,
+            "running": True,
+            "source_kind": "virtual_camera",
+            "safe_source": "rtsp://127.0.0.1:8554/ai5g-camera",
+        },
+    )
+
+    payload = virtual_camera_status()
+
+    assert payload["configured"] is True
+    assert payload["running"] is True
+
+
+def test_virtual_camera_snapshot_endpoint(monkeypatch, tmp_path: Path) -> None:
+    snapshot = CameraSnapshot(
+        source="rtsp://127.0.0.1:8554/ai5g-camera",
+        path=str(tmp_path / "snapshot.jpg"),
+        captured_at="2026-07-19T00:00:00+08:00",
+        width=640,
+        height=360,
+        read_attempts=3,
+    )
+    monkeypatch.setattr(
+        "src.api.capture_virtual_camera_snapshot", lambda *args, **kwargs: snapshot
+    )
+
+    payload = virtual_camera_snapshot()
+
+    assert payload["snapshot"]["width"] == 640
+    assert payload["snapshot"]["source"].startswith("rtsp://127.0.0.1")
+
+
+def test_virtual_camera_inspection_defaults_to_opencv(
+    monkeypatch, tmp_path: Path
+) -> None:
+    image_path = tmp_path / "snapshot.jpg"
+    image_path.write_bytes(b"camera-frame")
+    snapshot = CameraSnapshot(
+        source="rtsp://127.0.0.1:8554/ai5g-camera",
+        path=str(image_path),
+        captured_at="2026-07-19T00:00:00+08:00",
+        width=640,
+        height=360,
+        read_attempts=3,
+    )
+    monkeypatch.setattr(
+        "src.api.capture_virtual_camera_snapshot", lambda *args, **kwargs: snapshot
+    )
+    class FakeReport:
+        def model_dump(self, mode="python"):
+            return {"diagnostic_status": "insufficient_evidence"}
+
+    monkeypatch.setattr(
+        "src.api.run_diagnosis",
+        lambda **kwargs: {
+            "vision_summary": {"model_scope": "disabled"},
+            "report": FakeReport(),
+            "tool_trace": ["inspect_image"],
+        },
+    )
+
+    payload = inspect_virtual_camera()
+
+    assert payload["vision_summary"]["model_scope"] == "disabled"
+    assert payload["snapshot"]["height"] == 360
 
 
 def test_api_key_is_enforced_when_configured(monkeypatch) -> None:

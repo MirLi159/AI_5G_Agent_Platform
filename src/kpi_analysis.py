@@ -4,7 +4,6 @@ import pandas as pd
 
 from src.model_a import score_model_a_file, score_model_a_frame
 from src.model_b1 import score_model_b1_file, score_model_b1_frame
-from src.model_b2 import score_model_b2_file, score_model_b2_frame
 from src.model_router import detect_model_from_file, detect_model_from_frame
 
 
@@ -68,14 +67,16 @@ def analyze_kpi_data(
     model_key: str | None = None,
 ) -> tuple[dict, pd.DataFrame]:
     selected = model_key or detect_model_from_frame(data)
-    scorers = {
-        "model_a": score_model_a_frame,
-        "model_b1": score_model_b1_frame,
-        "model_b2": score_model_b2_frame,
-    }
-    if selected not in scorers:
+    if selected == "model_a":
+        result = score_model_a_frame(data)
+    elif selected == "model_b1":
+        result = score_model_b1_frame(data)
+    elif selected == "model_b2":
+        from src.model_b2 import score_model_b2_frame
+
+        result = score_model_b2_frame(data)
+    else:
         raise ValueError(f"Unknown KPI model: {selected}")
-    result = scorers[selected](data)
     return _add_risk(_frame_summary(selected, result)), result
 
 
@@ -84,12 +85,14 @@ def analyze_kpi_file(
     model_key: str | None = None,
 ) -> tuple[dict, pd.DataFrame]:
     selected = model_key or detect_model_from_file(path)
-    scorers = {
-        "model_a": score_model_a_file,
-        "model_b1": score_model_b1_file,
-        "model_b2": score_model_b2_file,
-    }
-    if selected not in scorers:
+    if selected == "model_a":
+        summary, result = score_model_a_file(path)
+    elif selected == "model_b1":
+        summary, result = score_model_b1_file(path)
+    elif selected == "model_b2":
+        from src.model_b2 import score_model_b2_file
+
+        summary, result = score_model_b2_file(path)
+    else:
         raise ValueError(f"Unknown KPI model: {selected}")
-    summary, result = scorers[selected](path)
     return _add_risk(summary), result

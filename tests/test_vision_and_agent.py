@@ -72,6 +72,29 @@ def test_agent_image_only_route_without_loading_yolo(tmp_path, monkeypatch) -> N
     assert state["report"].vision_summary["detection_count"] == 0
 
 
+def test_agent_can_explicitly_disable_yolo(tmp_path, monkeypatch) -> None:
+    image_path = tmp_path / "virtual-camera.jpg"
+    cv2.imwrite(str(image_path), np.full((360, 640, 3), 100, dtype=np.uint8))
+    observed = {}
+
+    def fake_inspect(image, *, run_yolo=True):
+        observed["run_yolo"] = run_yolo
+        return {
+            "quality": {"quality_flags": []},
+            "yolo_enabled": run_yolo,
+            "detection_count": 0,
+            "observed_classes": [],
+            "domain_alerts": [],
+        }, image
+
+    monkeypatch.setattr(VISION_INSPECTOR, "inspect", fake_inspect)
+
+    state = run_diagnosis(image_path=image_path, run_yolo=False)
+
+    assert observed["run_yolo"] is False
+    assert state["tool_trace"][0] == "inspect_image"
+
+
 def test_agent_requires_an_input() -> None:
     with pytest.raises(ValueError, match="At least one"):
         run_diagnosis()

@@ -1,4 +1,4 @@
-# Open5GS + UERANSIM 虚拟 5G 实验环境
+# Open5GS + srsRAN + GNU Radio/ZMQ 虚拟 5G 实验环境
 
 ## 1. 目标与数据口径
 
@@ -9,7 +9,8 @@
 边界也必须保留：
 
 - Open5GS 模拟 5G 核心网。
-- UERANSIM 模拟 gNB 和 UE，并以 UDP 传递无线侧协议消息。
+- srsRAN 4G 的 srsGNB/srsUE 负责 5G SA 协议栈，GNU Radio 在 ZMQ 链路中转发基带样本。
+- UERANSIM 保留为更轻量的协议级回退方案，不是当前最终演示链路。
 - 数据可以证明协议流程和虚拟用户面是否工作。
 - 数据不能代表商用现网 PM，不能代表真实天线、射频、信道或物理层性能。
 - 当前运行态字段与模型 A、B1、B2 的训练字段不同，不能强行套用已有模型。
@@ -18,7 +19,8 @@
 
 ```mermaid
 flowchart LR
-    UE["UERANSIM UE<br/>192.168.100.2"] --> GNB["UERANSIM gNB"]
+    UE["srsUE<br/>ZMQ"] <--> GR["GNU Radio<br/>ZMQ Broker"]
+    GR <--> GNB["srsGNB<br/>ZMQ"]
     GNB --> AMF["Open5GS AMF"]
     AMF --> SMF["Open5GS SMF"]
     SMF --> UPF["Open5GS UPF<br/>192.168.100.1"]
@@ -37,20 +39,25 @@ flowchart LR
 
 ## 3. 启动顺序
 
-先确认 Docker Desktop 处于 Running，而不是 Paused，然后执行：
+先确认 Docker Desktop 处于 Running，而不是 Paused，然后执行低内存启动脚本：
 
 ```powershell
 cd D:\5G_Lab\open5gs
-powershell -ExecutionPolicy Bypass -File .\start-open5gs.ps1
-docker compose -f nr-gnb.yaml up -d
-docker compose -f nr-ue.yaml up -d
+powershell -ExecutionPolicy Bypass -File .\start-srsran-gnuradio-lowmem.ps1
 ```
 
 顺序不能颠倒：
 
 1. 核心网先启动并完成 NRF/SCP/AMF/SMF/UPF 等服务注册。
-2. gNB 再通过 SCTP 与 AMF 完成 NG Setup。
-3. UE 最后执行鉴权、注册和 PDU Session 建立。
+2. GNU Radio ZMQ Broker 以固定容器地址启动。
+3. srsGNB 再通过 SCTP 与 AMF 完成 NG Setup。
+4. srsUE 最后执行鉴权、注册和 PDU Session 建立。
+
+停止时执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\stop-srsran-gnuradio-lowmem.ps1
+```
 
 ## 4. KPI 证据映射
 
@@ -116,12 +123,14 @@ Open5GS N3 exporter 的包计数为 0，但 TUN 计数和 ping 均证明存在�
 
 当前本机已验证：
 
-- 低内存配置的必要容器 14/14 运行；WebUI、NSSF 和 Grafana 按需启动。
+- 低内存 Open5GS 核心网、srsGNB、srsUE 与 GNU Radio Broker 已完成联合运行。
 - Prometheus 的 AMF、SMF、PCF、UPF 目标 4/4 健康。
 - gNB 完成 SCTP 连接和 NG Setup。
 - UE 完成 5G 注册与 PDU Session 建立。
 - UE 地址为 `192.168.100.2`，UPF 网关为 `192.168.100.1`。
 - UE 到网关和公网的用户面测试均为 0% 丢包。
+- GNU Radio 容器限制为 256 MB，srsGNB/srsUE 各限制为 896 MB。
+- 本机联合验收峰值为 92.1%，未越过 93% 主动停止线；不要与模型训练并发运行。
 - 采集器的正常、矛盾、持久化和 Docker 停止场景均有自动测试。
 
 ## 8. 常见问题
@@ -147,8 +156,9 @@ UERANSIM/Open5GS 可执行一次 AKA 重同步。若后续出现
 `Initial Registration is successful`，且 AMF/SMF/UPF 会话均为 1，则该次重同步
 已经完成；若持续失败，再核对 IMSI、K、OP/OPc 和 AMF。
 
-## 9. srsRAN/GNU Radio 后续边界
+## 9. srsRAN/GNU Radio 科学边界
 
-UERANSIM 已满足当前协议级闭环。升级到 srsRAN + GNU Radio/ZMQ 后，才能进一步
-引入 IQ 样本、信道、噪声和部分物理层行为。该升级是下一阶段独立实验，不能在
-当前 UERANSIM 指标上虚构 RSRP、RSRQ、SINR、BLER 或真实吞吐率。
+srsRAN + GNU Radio/ZMQ 已完成软件闭环，但 ZMQ Broker 当前只承担基带流转与
+链路解耦，没有接入真实 SDR、天线或标定信道。因此仍不能把实验值写成真实 RSRP、
+RSRQ、SINR、BLER 或商用吞吐率。后续可在 GNU Radio 中增加可审计的衰减、噪声和
+干扰模块，并把参数作为“实验注入条件”保存，而不是伪装成现场测量值。

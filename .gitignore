@@ -14,6 +14,7 @@ data/external/
 data/processed/
 data/uploads/
 data/ingestion/
+data/runtime/
 data/*.db
 data/*.db-*
 models/

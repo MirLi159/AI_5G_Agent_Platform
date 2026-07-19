@@ -23,6 +23,7 @@ VISION_INSPECTOR = VisionInspector()
 class AgentState(TypedDict, total=False):
     kpi_path: str | None
     image_path: str | None
+    run_yolo: bool
     kpi_model: str | None
     kpi_summary: dict | None
     vision_summary: dict | None
@@ -68,7 +69,12 @@ def analyze_model_b2_node(state: AgentState) -> dict:
 
 def inspect_image_node(state: AgentState) -> dict:
     image = load_image(state["image_path"])
-    summary, annotated = VISION_INSPECTOR.inspect(image)
+    inspect_options = (
+        {"run_yolo": state["run_yolo"]}
+        if "run_yolo" in state
+        else {}
+    )
+    summary, annotated = VISION_INSPECTOR.inspect(image, **inspect_options)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     output_path = REPORTS_DIR / f"vision-{uuid4().hex[:10]}.jpg"
     if not cv2.imwrite(str(output_path), annotated):
@@ -187,6 +193,8 @@ AGENT = build_agent()
 def run_diagnosis(
     kpi_path: str | Path | None = None,
     image_path: str | Path | None = None,
+    *,
+    run_yolo: bool | None = None,
 ) -> AgentState:
     if kpi_path is None and image_path is None:
         raise ValueError("At least one KPI file or image is required")
@@ -195,6 +203,8 @@ def run_diagnosis(
         "image_path": str(image_path) if image_path else None,
         "tool_trace": [],
     }
+    if run_yolo is not None:
+        initial["run_yolo"] = run_yolo
     return AGENT.invoke(initial)
 
 

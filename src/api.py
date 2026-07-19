@@ -10,19 +10,27 @@ from tempfile import TemporaryDirectory
 from typing import Annotated
 
 import cv2
-import torch
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 
 from src.agent import run_diagnosis
 from src.agent_evidence import assess_diagnostic_evidence
+from src.artifact_paths import (
+    FIRE_SMOKE_MODEL_PATH,
+    FIRE_SMOKE_TRAINING_PATH,
+    MODEL_B2_PATH,
+)
 from src.database import get_diagnosis, save_diagnosis
 from src.fault_knowledge import entries_for_faults
-from src.fire_smoke_training import FIRE_SMOKE_MODEL_PATH, FIRE_SMOKE_TRAINING_PATH
 from src.model_a import MODEL_PATH as MODEL_A_PATH
 from src.model_b1 import MODEL_PATH as MODEL_B1_PATH
-from src.model_b2 import MODEL_PATH as MODEL_B2_PATH
 from src.model_router import detect_model_from_columns
 from src.report_generator import create_report
+from src.runtime_resources import nvidia_gpu_status
+from src.virtual_camera_runtime import (
+    SNAPSHOT_PATH as VIRTUAL_CAMERA_SNAPSHOT_PATH,
+    capture_virtual_camera_snapshot,
+    virtual_camera_readiness,
+)
 from src.vision_inspector import VisionInspector, decode_image
 
 
@@ -33,7 +41,7 @@ API_VISION_INSPECTOR = VisionInspector()
 
 app = FastAPI(
     title="AI_5G Edge Diagnosis API",
-    version="0.4.0",
+    version="0.5.0",
     description=(
         "Read-only 5G KPI and camera diagnosis API. Model outputs are triage "
         "candidates unless external ground truth is available."
@@ -103,12 +111,14 @@ def _artifact_status() -> dict[str, bool]:
 @app.get("/health")
 def health() -> dict:
     artifacts = _artifact_status()
+    gpu_status = nvidia_gpu_status()
     return {
         "status": "ready" if all(artifacts[key] for key in ("model_a", "model_b1", "model_b2")) else "degraded",
         "timestamp": datetime.now().astimezone().isoformat(),
         "version": app.version,
-        "cuda_available": torch.cuda.is_available(),
-        "cuda_device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "cuda_available": gpu_status["available"],
+        "cuda_device": gpu_status["device"],
+        "cuda_probe": gpu_status["probe"],
         "api_key_required": bool(os.getenv("AI5G_API_KEY")),
         "artifacts": artifacts,
     }
@@ -116,6 +126,7 @@ def health() -> dict:
 
 @app.get("/connectors/readiness", dependencies=[Depends(require_api_key)])
 def connector_readiness() -> dict:
+    camera = virtual_camera_readiness()
     return {
         "kpi": {
             "configured": bool(
@@ -124,11 +135,7 @@ def connector_readiness() -> dict:
             "supported_now": ["csv_file_drop", "http_csv"],
             "pending_device_profile": ["oran_o1", "netconf", "restconf", "snmp", "vendor_pm"],
         },
-        "camera": {
-            "configured": bool(os.getenv("AI5G_CAMERA_URL")),
-            "supported_now": ["rtsp", "rtsps", "http_video", "local_video"],
-            "recommended_profile": "ONVIF Profile T",
-        },
+        "camera": camera,
         "credentials_exposed": False,
         "fire_smoke": {
             "specialized_model_available": FIRE_SMOKE_MODEL_PATH.exists(),
@@ -136,6 +143,28 @@ def connector_readiness() -> dict:
             "site_validation_status": "not_started",
         },
     }
+
+
+@app.get(
+    "/connectors/virtual-camera",
+    dependencies=[Depends(require_api_key)],
+)
+def virtual_camera_status() -> dict:
+    return virtual_camera_readiness()
+
+
+@app.post(
+    "/connectors/virtual-camera/snapshot",
+    dependencies=[Depends(require_api_key)],
+)
+def virtual_camera_snapshot() -> dict:
+    try:
+        snapshot = capture_virtual_camera_snapshot()
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except (ConnectionError, OSError, cv2.error) as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return {"snapshot": snapshot.model_dump()}
 
 
 @app.post("/diagnose/kpi", dependencies=[Depends(require_api_key)])
@@ -182,6 +211,29 @@ def _vision_report(image_content: bytes, reference_content: bytes | None, run_yo
         "report": report.model_dump(mode="json"),
         "vision_summary": summary,
         "tool_trace": [*trace, "save_diagnosis_history"],
+    }
+
+
+@app.post(
+    "/connectors/virtual-camera/inspect",
+    dependencies=[Depends(require_api_key)],
+)
+def inspect_virtual_camera(run_yolo: bool = False) -> dict:
+    try:
+        snapshot = capture_virtual_camera_snapshot(VIRTUAL_CAMERA_SNAPSHOT_PATH)
+        state = run_diagnosis(
+            image_path=Path(snapshot.path),
+            run_yolo=run_yolo,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except (ConnectionError, OSError, cv2.error) as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return {
+        "snapshot": snapshot.model_dump(),
+        "report": state["report"].model_dump(mode="json"),
+        "vision_summary": state["vision_summary"],
+        "tool_trace": state["tool_trace"],
     }
 
 

@@ -1,11 +1,14 @@
+from __future__ import annotations
+
 import json
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import cv2
 import numpy as np
-import torch
-from ultralytics import YOLO
+
+if TYPE_CHECKING:
+    from ultralytics import YOLO
 
 from src.opencv_inspector import (
     OpenCVInspector,
@@ -51,13 +54,17 @@ class VisionInspector:
         self.model_path = Path(model_path)
         self.confidence = confidence
         self._model: YOLO | None = None
-        self.device: int | str = 0 if torch.cuda.is_available() else "cpu"
+        self.device: int | str | None = None
         self.opencv = OpenCVInspector()
 
     def _load_model(self) -> YOLO:
         if self._model is None:
             if not self.model_path.exists():
                 raise FileNotFoundError(f"YOLO model not found: {self.model_path}")
+            import torch
+            from ultralytics import YOLO
+
+            self.device = 0 if torch.cuda.is_available() else "cpu"
             self._model = YOLO(str(self.model_path))
         return self._model
 
@@ -120,13 +127,14 @@ class VisionInspector:
             if model_scope == "specialized_fire_smoke"
             else []
         )
-        device_name = (
-            torch.cuda.get_device_name(0)
-            if run_yolo and self.device == 0
-            else "CPU"
-            if run_yolo
-            else "not_used"
-        )
+        if run_yolo and self.device == 0:
+            import torch
+
+            device_name = torch.cuda.get_device_name(0)
+        elif run_yolo:
+            device_name = "CPU"
+        else:
+            device_name = "not_used"
         alerts = list(opencv_summary["domain_alerts"])
         if fire_smoke:
             alerts.append("fire_or_smoke")

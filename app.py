@@ -4,13 +4,32 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
+from src.runtime_limits import configure_low_memory_runtime
+
+configure_low_memory_runtime()
+
 import cv2
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-import torch
 
 from src.agent import run_diagnosis
+from src.artifact_paths import (
+    AUTOENCODER_MODEL_PATH,
+    B2_LABEL_AUDIT_PATH,
+    B2_SUMMARY_PATH,
+    B2_THRESHOLD_SENSITIVITY_PATH,
+    BENCHMARK_DAILY_PATH,
+    BENCHMARK_HISTORY_PATH,
+    BENCHMARK_METRICS_PATH,
+    BENCHMARK_MODEL_LABELS,
+    BENCHMARK_OVERLAP_PATH,
+    BENCHMARK_SUMMARY_PATH,
+    FIRE_SMOKE_MODEL_PATH,
+    FIRE_SMOKE_TRAINING_PATH,
+    MODEL_B2_PATH,
+    ROBUST_MODEL_PATH,
+)
 from src.database import (
     get_diagnosis,
     list_diagnoses,
@@ -18,21 +37,6 @@ from src.database import (
     save_model_a_review,
 )
 from src.kpi_analysis import analyze_kpi_file
-from src.fire_smoke_training import (
-    FIRE_SMOKE_MODEL_PATH,
-    FIRE_SMOKE_TRAINING_PATH,
-)
-from src.model_a_baselines import AUTOENCODER_MODEL_PATH, ROBUST_MODEL_PATH
-from src.model_a_benchmark import (
-    DAILY_PATH as BENCHMARK_DAILY_PATH,
-    MODEL_LABELS as BENCHMARK_MODEL_LABELS,
-    MODEL_METRICS_PATH as BENCHMARK_METRICS_PATH,
-    OVERLAP_PATH as BENCHMARK_OVERLAP_PATH,
-    SUMMARY_PATH as BENCHMARK_SUMMARY_PATH,
-    TRAINING_HISTORY_PATH as BENCHMARK_HISTORY_PATH,
-    evaluate_benchmark_reviews,
-    train_model_a_benchmark,
-)
 from src.model_a_evidence_review import (
     EVIDENCE_CLASS_PROFILES_PATH,
     EVIDENCE_EVENTS_PATH,
@@ -77,16 +81,16 @@ from src.model_b1 import (
     SOURCE_METRICS_PATH as B1_SOURCE_METRICS_PATH,
     SUMMARY_PATH as B1_SUMMARY_PATH,
 )
-from src.model_b2 import (
-    LABEL_AUDIT_PATH as B2_LABEL_AUDIT_PATH,
-    SUMMARY_PATH as B2_SUMMARY_PATH,
-    THRESHOLD_SENSITIVITY_PATH as B2_THRESHOLD_SENSITIVITY_PATH,
-)
 from src.model_router import MODEL_LABELS
+from src.runtime_resources import nvidia_gpu_status
 from src.virtual_5g_adapter import (
     OUTPUT_PATH as VIRTUAL_5G_KPI_PATH,
     SUMMARY_PATH as VIRTUAL_5G_SUMMARY_PATH,
     collect_and_persist as collect_virtual_5g_kpi,
+)
+from src.virtual_camera_runtime import (
+    capture_virtual_camera_snapshot,
+    virtual_camera_readiness,
 )
 from src.vision_inspector import VISION_PIPELINE_VERSION, VisionInspector, decode_image
 
@@ -113,7 +117,7 @@ MODEL_FILES = {
     "A 统计基线": ROBUST_MODEL_PATH,
     "A 自编码器": AUTOENCODER_MODEL_PATH,
     "模型 B1": B1_MODEL_PATH,
-    "模型 B2": PROJECT_ROOT / "models" / "model_b2_shield_lstm.pth",
+    "模型 B2": MODEL_B2_PATH,
     "烟火专用 YOLO": FIRE_SMOKE_MODEL_PATH,
 }
 CORE_MODEL_FILES = tuple(
@@ -358,6 +362,8 @@ def load_model_a_benchmark_review_metrics(
     review_signature: tuple[tuple[str, str, str], ...],
 ) -> tuple[dict, pd.DataFrame]:
     del review_signature
+    from src.model_a_benchmark import evaluate_benchmark_reviews
+
     return evaluate_benchmark_reviews()
 
 
@@ -424,10 +430,8 @@ st.caption("5G KPI、摄像头巡检、证据审查与告警历史的本地只�
 
 with st.sidebar:
     st.subheader("运行状态")
-    st.write(
-        "GPU："
-        + (torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU")
-    )
+    gpu_status = nvidia_gpu_status()
+    st.write("GPU：" + str(gpu_status.get("device") or "未检测到 NVIDIA GPU"))
     for name, path in MODEL_FILES.items():
         st.write(f"{name}：" + ("就绪" if path.exists() else "待训练"))
     st.write(f"视觉管线：OpenCV {VISION_PIPELINE_VERSION} + YOLO11n")
@@ -751,6 +755,8 @@ with monitor_tab:
                         with st.spinner(
                             "正在训练三个模型并流式扫描 221 万行真实 KPI，约需 2 分钟..."
                         ):
+                            from src.model_a_benchmark import train_model_a_benchmark
+
                             train_model_a_benchmark()
                             st.cache_data.clear()
                         st.success("三模型对比实验已更新。")
@@ -2356,12 +2362,21 @@ with integration_tab:
         os.getenv("AI5G_KPI_DROP_DIR") or os.getenv("AI5G_KPI_URL")
         or saved_virtual_snapshot
     )
-    camera_configured = bool(os.getenv("AI5G_CAMERA_URL"))
+    camera_readiness = virtual_camera_readiness()
+    camera_runtime = camera_readiness["virtual_runtime"]
+    camera_configured = bool(camera_readiness["configured"])
+    camera_status_label = (
+        "运行中"
+        if camera_readiness.get("running") is True
+        else "已配置"
+        if camera_configured
+        else "待配置"
+    )
     api_key_configured = bool(os.getenv("AI5G_API_KEY"))
     readiness_columns = st.columns(5)
     readiness_columns[0].metric("KPI 接入", "已配置" if kpi_configured else "待配置")
     readiness_columns[1].metric(
-        "摄像头接入", "已配置" if camera_configured else "待配置"
+        "摄像头接入", camera_status_label
     )
     readiness_columns[2].metric(
         "API 鉴权", "已启用" if api_key_configured else "仅限本机"
@@ -2399,10 +2414,22 @@ with integration_tab:
             "现场状态": "待设备型号与 YANG/字段字典",
         },
         {
+            "接入对象": "FFmpeg + MediaMTX 虚拟摄像头",
+            "协议/方式": "RTSP / HLS",
+            "代码状态": "运行态检测、抓帧与 Agent 巡检已支持",
+            "现场状态": (
+                "运行中" if camera_readiness.get("running") else "待启动"
+            ),
+        },
+        {
             "接入对象": "网络摄像头",
             "协议/方式": "RTSP / ONVIF Profile T",
             "代码状态": "抓帧已支持",
-            "现场状态": "已配置" if camera_configured else "待 RTSP 地址",
+            "现场状态": (
+                "已配置"
+                if camera_readiness.get("source_kind") == "environment"
+                else "待 RTSP 地址"
+            ),
         },
     ]
     st.dataframe(pd.DataFrame(connector_rows), width="stretch", hide_index=True)
@@ -2480,17 +2507,21 @@ with integration_tab:
         runtime_rows = [
             {
                 "运行态 KPI": "已注册用户",
-                "当前值": virtual_snapshot.get("registered_subscriber_count"),
+                "当前值": str(
+                    virtual_snapshot.get("registered_subscriber_count", "无数据")
+                ),
                 "证据来源": "AMF Prometheus",
             },
             {
                 "运行态 KPI": "QoS Flow",
-                "当前值": virtual_snapshot.get("qos_flow_count"),
+                "当前值": str(virtual_snapshot.get("qos_flow_count", "无数据")),
                 "证据来源": "UPF Prometheus",
             },
             {
                 "运行态 KPI": "PFCP 会话",
-                "当前值": virtual_snapshot.get("pfcp_session_count"),
+                "当前值": str(
+                    virtual_snapshot.get("pfcp_session_count", "无数据")
+                ),
                 "证据来源": "SMF Prometheus",
             },
             {
@@ -2549,6 +2580,112 @@ with integration_tab:
         )
     else:
         st.info("启动 Open5GS、nr_gnb 和 nr_ue 后，点击上方按钮采集第一条运行态 KPI。")
+
+    st.subheader("虚拟摄像头与视觉 Agent")
+    camera_columns = st.columns(5)
+    camera_columns[0].metric(
+        "虚拟摄像头",
+        "运行中" if camera_runtime.get("running") else "未运行",
+    )
+    camera_columns[1].metric(
+        "MediaMTX",
+        "正常" if camera_runtime.get("mediamtx_alive") else "未运行",
+    )
+    camera_columns[2].metric(
+        "FFmpeg",
+        "正常" if camera_runtime.get("ffmpeg_alive") else "未运行",
+    )
+    camera_columns[3].metric(
+        "画面",
+        (
+            f"{camera_runtime.get('width')} × {camera_runtime.get('height')}"
+            if camera_runtime.get("width") and camera_runtime.get("height")
+            else "无数据"
+        ),
+    )
+    camera_columns[4].metric(
+        "帧率",
+        (
+            f"{camera_runtime.get('frame_rate')} FPS"
+            if camera_runtime.get("frame_rate")
+            else "无数据"
+        ),
+    )
+    if camera_configured:
+        st.caption(
+            f"当前只读视频源：{camera_readiness.get('safe_source')}；"
+            "虚拟摄像头由 640×360、10 FPS 的低内存测试视频驱动。"
+        )
+    else:
+        st.info(
+            "请先运行 scripts\\start_virtual_camera.cmd，或在 .env 中配置 AI5G_CAMERA_URL。"
+        )
+
+    enable_camera_yolo = st.toggle(
+        "本次抓拍同时启用通用 YOLO",
+        value=False,
+        key="virtual_camera_enable_yolo",
+        help="默认只运行 OpenCV 质量与变化检查，以减少 GPU 和内存占用。",
+    )
+    if st.button(
+        "抓拍并运行视觉 Agent",
+        key="inspect_virtual_camera",
+        width="stretch",
+        disabled=not camera_configured,
+    ):
+        try:
+            with st.spinner("正在抓取一帧并执行证据审查与报告生成..."):
+                camera_snapshot = capture_virtual_camera_snapshot()
+                camera_state = run_diagnosis(
+                    image_path=camera_snapshot.path,
+                    run_yolo=enable_camera_yolo,
+                )
+            st.session_state["virtual_camera_snapshot"] = (
+                camera_snapshot.model_dump()
+            )
+            st.session_state["virtual_camera_diagnosis"] = camera_state
+            st.success("虚拟摄像头抓拍和视觉 Agent 诊断完成。")
+        except Exception as error:
+            st.error(f"虚拟摄像头巡检失败：{error}")
+
+    camera_snapshot = st.session_state.get("virtual_camera_snapshot")
+    camera_state = st.session_state.get("virtual_camera_diagnosis")
+    if camera_snapshot and camera_state:
+        camera_summary = camera_state.get("vision_summary") or {}
+        camera_quality = camera_summary.get("quality", {})
+        camera_report = camera_state["report"]
+        camera_result_columns = st.columns(4)
+        camera_result_columns[0].metric(
+            "OpenCV 质量分", camera_quality.get("quality_score", "无数据")
+        )
+        camera_result_columns[1].metric(
+            "质量状态",
+            VISION_STATUS_LABELS.get(
+                camera_quality.get("quality_status"), "未知"
+            ),
+        )
+        camera_result_columns[2].metric(
+            "目标数", camera_summary.get("detection_count", 0)
+        )
+        camera_result_columns[3].metric(
+            "Agent 结论", camera_report.diagnostic_status
+        )
+        image_columns = st.columns(2)
+        image_columns[0].image(
+            camera_snapshot["path"],
+            caption="虚拟摄像头原始抓拍",
+            width="stretch",
+        )
+        annotated_path = camera_state.get("annotated_image_path")
+        if annotated_path:
+            image_columns[1].image(
+                annotated_path,
+                caption="OpenCV / YOLO 标注结果",
+                width="stretch",
+            )
+        with st.expander("查看视觉 Agent 证据与报告"):
+            st.write("工具链：" + " → ".join(camera_state.get("tool_trace", [])))
+            st.json(camera_report.model_dump(mode="json"))
 
     model_rows = [
         {

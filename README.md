@@ -18,11 +18,13 @@
 
 - `src/device_connectors.py` 提供 KPI 文件目录、流式 HTTPS CSV 和 RTSP/RTSPS/HTTP 摄像头抓帧底座，输出来源哈希并隐藏 URL 中的账号、密码和查询参数。
 - `src/virtual_5g_adapter.py` 从 Open5GS Prometheus、Docker、UERANSIM 日志、UE TUN 计数和 ICMP 探针采集运行态 KPI，并保留跨来源矛盾与科学边界。
-- `src/api.py` 提供 `/health`、`/connectors/readiness`、`/diagnose/kpi`、`/inspect/image` 和 `/reports/{id}`；大 KPI 上传采用流式落盘，不会一次性装入内存。
-- `Dockerfile` 与 `compose.yaml` 描述 FastAPI 和 Streamlit 双服务，`.github/workflows/ci.yml` 执行 Windows/Python 3.14 回归测试。
-- 当前是只读接入底座。接通真实设备仍需厂商型号、接口/YANG/MIB、只读账号、字段字典、RTSP 地址和现场网络条件。
+- `src/virtual_camera_runtime.py` 读取 FFmpeg/MediaMTX 运行态、核验 PID、隐藏凭据，并将 RTSP 抓拍送入 OpenCV 或视觉 Agent。
+- `src/api.py` 额外提供 `/connectors/virtual-camera`、`/snapshot` 和 `/inspect`；大 KPI 上传采用流式落盘，不会一次性装入内存。
+- PyTorch、CUDA、Ultralytics、模型 B2 和 Autoencoder 均按需加载；只打开页面、检查 API 或运行 OpenCV 时不会提前占用重型推理内存。
+- `Dockerfile` 与 `compose.yaml` 描述 FastAPI 和 Streamlit 双服务，并为每个服务设置 1 GB 内存上限。
+- 当前重点是虚拟 5G 和虚拟摄像头闭环；真实设备接口保留为后续只读扩展，不作为本项目验收前提。
 
-完整路线、协议选择、安全要求和分阶段验收见 [设备与摄像头接入方案](docs/device_integration_plan.md)，虚拟核心网见 [Open5GS + UERANSIM 实验说明](docs/virtual_5g_lab.md)，演示顺序见 [三分钟演示脚本](docs/demo_script.md)。
+完整路线、协议选择、安全要求和分阶段验收见 [设备与摄像头接入方案](docs/device_integration_plan.md)，虚拟网络见 [Open5GS + srsRAN + GNU Radio 实验说明](docs/virtual_5g_lab.md)，视频链路见 [FFmpeg + MediaMTX 虚拟摄像头](docs/virtual_camera_lab.md)，演示顺序见 [三分钟演示脚本](docs/demo_script.md)。
 
 ## 已实现功能
 
@@ -134,6 +136,8 @@ AI_5G/
 │  ├─ model_router.py             CSV 字段自动路由
 │  ├─ kpi_analysis.py             统一分析接口与风险分级
 │  ├─ virtual_5g_adapter.py        Open5GS/UERANSIM 运行态 KPI 与质量审计
+│  ├─ virtual_camera_runtime.py    MediaMTX/FFmpeg 状态、抓拍与安全端点
+│  ├─ runtime_resources.py         无 PyTorch 的 GPU/资源探测
 │  ├─ opencv_inspector.py         可解释图像质检与固定机位差分
 │  ├─ vision_inspector.py         OpenCV + 可选 YOLO 编排
 │  ├─ fire_smoke_training.py      D-Fire 审计、清洗、训练与检查点收尾
@@ -146,6 +150,8 @@ AI_5G/
 ├─ scripts/download_spotlight_full.py  SpotLight 断点下载与 SHA-256 清单
 ├─ scripts/run_vision_inspection.py    OpenCV/YOLO 命令行巡检入口
 ├─ scripts/collect_virtual_5g_kpi.py   虚拟 5G 运行态单次采集入口
+├─ scripts/start_virtual_camera.ps1    低内存 RTSP/HLS 虚拟摄像头启动
+├─ scripts/stop_virtual_camera.ps1     仅停止项目管理的视频进程
 ├─ scripts/run_model_a_evidence_review.py  模型 A 全量自动证据审查
 ├─ scripts/train_model_a_benchmark.py  模型 A 三基线独立复现实验
 ├─ scripts/evaluate_agent.py      Agent 证据契约评估
@@ -166,6 +172,7 @@ cd D:\AI_Projects\AI_5G
 .\.venv\Scripts\Activate.ps1
 python -m pytest -q
 python scripts\collect_virtual_5g_kpi.py
+scripts\start_virtual_camera.cmd
 python scripts\run_vision_inspection.py
 python scripts\build_demo_video.py
 python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
@@ -174,6 +181,10 @@ python -m streamlit run app.py
 
 浏览器打开 Streamlit `http://localhost:8501`，FastAPI 交互文档位于 `http://localhost:8000/docs`。
 自动中文字幕与中文旁白演示视频输出到 `D:\Codex\outputs\AI_5G_demo_cn.mp4`。
+
+虚拟摄像头默认地址为 `rtsp://127.0.0.1:8554/ai5g-camera`，HLS 地址为
+`http://127.0.0.1:8888/ai5g-camera/index.m3u8`。本机脚本在物理内存达到
+93% 前拒绝继续启动；日常演示不要同时启动完整 5G 栈、Docker 双服务和重型训练。
 
 ## 从数据源复现
 
