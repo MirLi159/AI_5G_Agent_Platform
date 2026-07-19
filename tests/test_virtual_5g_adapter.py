@@ -5,9 +5,11 @@ from pathlib import Path
 from typing import Sequence
 
 from src.virtual_5g_adapter import (
+    CORE_CONTAINERS,
     EXPECTED_CONTAINERS,
     PROMETHEUS_QUERIES,
     REQUIRED_PROMETHEUS_JOBS,
+    SRSRAN_ACCESS_CONTAINERS,
     Virtual5GKpiCollector,
     persist_snapshot,
 )
@@ -183,3 +185,69 @@ def test_stopped_docker_is_a_degraded_snapshot_not_an_exception() -> None:
     assert snapshot.running_container_count == 0
     assert snapshot.ue_ipv4 is None
     assert any("Docker container inventory failed" in item for item in snapshot.warnings)
+
+
+def test_collector_supports_low_memory_srsran_gnuradio_profile() -> None:
+    srs_core = tuple(name for name in CORE_CONTAINERS if name != "metrics")
+
+    class PrometheusMustNotBeCalled:
+        def query_scalar(self, query: str) -> float | None:
+            raise AssertionError(f"Unexpected Prometheus query: {query}")
+
+        def healthy_target_jobs(self) -> set[str]:
+            raise AssertionError("Prometheus health must not be queried")
+
+    def srs_runner(
+        args: Sequence[str], timeout_seconds: float
+    ) -> subprocess.CompletedProcess[str]:
+        del timeout_seconds
+        command = list(args)
+        if command[:3] == ["docker", "ps", "--format"]:
+            return _result(
+                command,
+                stdout="\n".join((*srs_core, *SRSRAN_ACCESS_CONTAINERS)),
+            )
+        if command[:3] == ["docker", "logs", "--tail"]:
+            container = command[-1]
+            if container == "srsgnb_zmq_gr":
+                return _result(command, stderr="==== gNB started ===\n")
+            return _result(
+                command,
+                stderr="PDU Session Establishment successful\n",
+            )
+        if command[:4] == ["docker", "exec", "srsue_5g_zmq_gr", "ip"]:
+            return _result(
+                command,
+                stdout="3: tun_srsue inet 192.168.100.2/24 scope global tun_srsue\n",
+            )
+        if command[:4] == ["docker", "exec", "srsue_5g_zmq_gr", "cat"]:
+            return _result(command, stdout="2048\n4096\n20\n30\n")
+        if command[:4] == ["docker", "exec", "srsue_5g_zmq_gr", "ping"]:
+            return _result(
+                command,
+                stdout=(
+                    "3 packets transmitted, 3 received, 0% packet loss\n"
+                    "rtt min/avg/max/mdev = 0.500/0.800/1.000/0.100 ms\n"
+                ),
+            )
+        if command[:4] == ["docker", "exec", "gnuradio_zmq", "cat"]:
+            return _result(
+                command,
+                stdout=json.dumps({"state": "running", "scenario": "normal"}),
+            )
+        raise AssertionError(f"Unexpected command: {command}")
+
+    snapshot = Virtual5GKpiCollector(
+        runner=srs_runner,
+        prometheus_client=PrometheusMustNotBeCalled(),
+    ).collect()
+
+    assert snapshot.source_system == "Open5GS + srsRAN + GNU Radio"
+    assert snapshot.quality_score == 100
+    assert snapshot.quality_status == "warning"
+    assert snapshot.expected_container_count == len(srs_core) + 3
+    assert snapshot.ue_ipv4 == "192.168.100.2"
+    assert snapshot.gnb_log_connected is True
+    assert snapshot.ue_log_registered is True
+    assert snapshot.ue_log_pdu_session is True
+    assert any("intentionally disabled" in item for item in snapshot.warnings)

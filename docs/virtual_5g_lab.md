@@ -158,7 +158,66 @@ UERANSIM/Open5GS 可执行一次 AKA 重同步。若后续出现
 
 ## 9. srsRAN/GNU Radio 科学边界
 
-srsRAN + GNU Radio/ZMQ 已完成软件闭环，但 ZMQ Broker 当前只承担基带流转与
-链路解耦，没有接入真实 SDR、天线或标定信道。因此仍不能把实验值写成真实 RSRP、
-RSRQ、SINR、BLER 或商用吞吐率。后续可在 GNU Radio 中增加可审计的衰减、噪声和
-干扰模块，并把参数作为“实验注入条件”保存，而不是伪装成现场测量值。
+srsRAN + GNU Radio/ZMQ 已完成软件闭环和可审计的故障注入，但没有接入真实 SDR、
+天线或标定信道。因此不能把实验值写成真实 RSRP、RSRQ、SINR、BLER 或商用吞吐率。
+注入参数只作为“虚拟实验条件”保存，不能伪装成现场测量或运营商告警。
+
+## 10. 故障注入与自动评估
+
+Broker 支持六种互斥场景，始终复用同一个 256 MB 容器：
+
+| 场景键 | 中文含义 | 默认参数 | 证据边界 |
+| --- | --- | --- | --- |
+| `normal` | 正常基线 | 透明信道 | 供稳健阈值校准 |
+| `weak_coverage` | 弱覆盖 | 上下行各衰减 8 dB | 虚拟路径损耗 |
+| `high_noise` | 高噪声 | 高斯噪声幅度 0.02 | 虚拟宽带噪声 |
+| `narrowband_interference` | 窄带干扰 | 150 kHz 单音，幅度 0.03 | 虚拟单频干扰 |
+| `wideband_interference` | 宽带干扰 | 高斯噪声幅度 0.04 | 虚拟宽带干扰 |
+| `burst_interference` | 突发干扰 | 0.5 秒开、1.5 秒关 | 虚拟周期性干扰 |
+
+首次更新 Broker 后执行一次镜像构建：
+
+```powershell
+cd D:\5G_Lab\open5gs
+docker compose -f gnuradio_zmq.yaml build gnuradio_zmq
+```
+
+完整低内存实验命令：
+
+```powershell
+cd D:\AI_Projects\AI_5G
+scripts\run_virtual_5g_fault_campaign.cmd `
+  --start-lab `
+  --scenarios normal weak_coverage high_noise narrowband_interference wideband_interference burst_interference `
+  --duration-seconds 30 `
+  --sample-interval-seconds 10 `
+  --memory-stop-percent 93
+```
+
+脚本依次完成场景确认、KPI 采集、实验清单写入、时间标签对齐、过渡区排除、
+混淆矩阵计算和 Agent 解释。默认完成后关闭整套 5G 环境；只有显式传入
+`--keep-lab-running` 才会保留容器。
+
+为避免评估泄漏，最早一半符合条件的 `normal` 窗口只用于建立检测基线，
+不会进入 Precision、Recall、F1 或混淆矩阵；其余正常窗口与全部故障窗口才用于评分。
+如果正常校准样本不足，评估器会明确返回不可评估，而不是用故障样本反推阈值。
+
+输出文件：
+
+- `data/processed/virtual_5g_experiments.jsonl`：实验清单。
+- `data/processed/virtual_5g_kpi.csv`：原始运行态 KPI。
+- `data/processed/virtual_5g_kpi_labeled.csv`：时间对齐标签。
+- `data/processed/virtual_5g_kpi_predictions.csv`：透明规则检测结果。
+- `reports/virtual_5g_fault_evaluation.json`：Precision、Recall、F1 和分场景结果。
+
+内存保护：
+
+- 主机达到 93% 时立即终止实验并关闭 5G 栈；参数不允许设置超过 94%。
+- GNU Radio 上限 256 MB，gNB 和 UE 各 896 MB。
+- 标签和评估过程不加载 PyTorch、YOLO 或模型 B2。
+
+## 11. 与模型 A/B1/B2 的关系
+
+虚拟实验评估器为 `virtual_lab_transparent_rules_v1`，不是模型 A、B1 或 B2。
+模型 A、B1、B2 继续使用各自原始数据字段和标签；虚拟注入标签只验证虚拟 5G
+分支，不能作为商用网络真实 Precision/Recall。

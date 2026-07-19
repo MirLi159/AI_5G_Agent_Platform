@@ -33,6 +33,11 @@ CORE_CONTAINERS = (
 )
 OPTIONAL_CONTAINERS = ("nssf", "webui", "grafana")
 ACCESS_CONTAINERS = ("nr_gnb", "nr_ue")
+SRSRAN_ACCESS_CONTAINERS = (
+    "srsgnb_zmq_gr",
+    "srsue_5g_zmq_gr",
+    "gnuradio_zmq",
+)
 EXPECTED_CONTAINERS = CORE_CONTAINERS + ACCESS_CONTAINERS
 REQUIRED_PROMETHEUS_JOBS = ("amf", "smf", "pcf", "upf")
 
@@ -141,6 +146,22 @@ def _latest_event_is_success(
     failure_markers: Sequence[str],
 ) -> bool:
     success_position = log_text.rfind(success_marker)
+    failure_position = max(
+        (log_text.rfind(marker) for marker in failure_markers),
+        default=-1,
+    )
+    return success_position >= 0 and success_position > failure_position
+
+
+def _latest_any_event_is_success(
+    log_text: str,
+    success_markers: Sequence[str],
+    failure_markers: Sequence[str],
+) -> bool:
+    success_position = max(
+        (log_text.rfind(marker) for marker in success_markers),
+        default=-1,
+    )
     failure_position = max(
         (log_text.rfind(marker) for marker in failure_markers),
         default=-1,
@@ -260,9 +281,25 @@ class Virtual5GKpiCollector:
         )
         return _combined_output(result) if result is not None else ""
 
-    def _ue_ipv4(self, warnings: list[str]) -> str | None:
+    def _ue_ipv4(
+        self,
+        container: str,
+        interface: str,
+        warnings: list[str],
+    ) -> str | None:
         result = self._run(
-            ["docker", "exec", "nr_ue", "ip", "-o", "-4", "addr", "show", "dev", "uesimtun0"],
+            [
+                "docker",
+                "exec",
+                container,
+                "ip",
+                "-o",
+                "-4",
+                "addr",
+                "show",
+                "dev",
+                interface,
+            ],
             warnings,
             "UE tunnel address",
         )
@@ -271,13 +308,18 @@ class Virtual5GKpiCollector:
         match = IPV4_PATTERN.search(_combined_output(result))
         return match.group(1) if match else None
 
-    def _ue_tunnel_counters(self, warnings: list[str]) -> dict[str, int | None]:
+    def _ue_tunnel_counters(
+        self,
+        container: str,
+        interface: str,
+        warnings: list[str],
+    ) -> dict[str, int | None]:
         counter_names = ("rx_bytes", "tx_bytes", "rx_packets", "tx_packets")
         paths = [
-            f"/sys/class/net/uesimtun0/statistics/{name}" for name in counter_names
+            f"/sys/class/net/{interface}/statistics/{name}" for name in counter_names
         ]
         result = self._run(
-            ["docker", "exec", "nr_ue", "cat", *paths],
+            ["docker", "exec", container, "cat", *paths],
             warnings,
             "UE tunnel counters",
         )
@@ -294,16 +336,21 @@ class Virtual5GKpiCollector:
         return dict(zip(counter_names, values, strict=True))
 
     def _ping(
-        self, destination: str, warnings: list[str], label: str
+        self,
+        container: str,
+        interface: str,
+        destination: str,
+        warnings: list[str],
+        label: str,
     ) -> PingResult:
         result = self._run(
             [
                 "docker",
                 "exec",
-                "nr_ue",
+                container,
                 "ping",
                 "-I",
-                "uesimtun0",
+                interface,
                 "-c",
                 "3",
                 "-W",
@@ -321,74 +368,160 @@ class Virtual5GKpiCollector:
             warnings.append(f"{label} returned no parseable packet-loss value")
         return parsed
 
+    def _gnuradio_status(self, warnings: list[str]) -> dict:
+        result = self._run(
+            ["docker", "exec", "gnuradio_zmq", "cat", "/run/ai5g/status.json"],
+            warnings,
+            "GNU Radio status",
+        )
+        if result is None or result.returncode != 0:
+            return {}
+        try:
+            return json.loads(result.stdout)
+        except json.JSONDecodeError:
+            warnings.append("GNU Radio status returned invalid JSON")
+            return {}
+
     def collect(self) -> Virtual5GKpiSnapshot:
         warnings: list[str] = []
         running = self._running_containers(warnings)
-        core_running = len(set(CORE_CONTAINERS) & running)
-        all_running = len(set(EXPECTED_CONTAINERS) & running)
+        srsran_active = bool(set(SRSRAN_ACCESS_CONTAINERS) & running)
+        if srsran_active:
+            access_containers = SRSRAN_ACCESS_CONTAINERS
+            gnb_container = "srsgnb_zmq_gr"
+            ue_container = "srsue_5g_zmq_gr"
+            tunnel_interface = "tun_srsue"
+            core_containers = tuple(
+                name for name in CORE_CONTAINERS if name != "metrics"
+            )
+            source_system = "Open5GS + srsRAN + GNU Radio"
+        else:
+            access_containers = ACCESS_CONTAINERS
+            gnb_container = "nr_gnb"
+            ue_container = "nr_ue"
+            tunnel_interface = "uesimtun0"
+            core_containers = CORE_CONTAINERS
+            source_system = "Open5GS + UERANSIM"
 
-        if core_running != len(CORE_CONTAINERS):
-            missing = sorted(set(CORE_CONTAINERS) - running)
+        expected_containers = core_containers + access_containers
+        core_running = len(set(core_containers) & running)
+        all_running = len(set(expected_containers) & running)
+
+        if core_running != len(core_containers):
+            missing = sorted(set(core_containers) - running)
             warnings.append(f"Open5GS core containers missing: {', '.join(missing)}")
-        missing_access = sorted(set(ACCESS_CONTAINERS) - running)
+        missing_access = sorted(set(access_containers) - running)
         if missing_access:
-            warnings.append(f"UERANSIM containers missing: {', '.join(missing_access)}")
+            access_name = "srsRAN/GNU Radio" if srsran_active else "UERANSIM"
+            warnings.append(f"{access_name} containers missing: {', '.join(missing_access)}")
 
         metric_values: dict[str, float | None] = {}
         metric_errors: list[str] = []
-        for field, query in PROMETHEUS_QUERIES.items():
+        metrics_available = "metrics" in running
+        if metrics_available:
+            for field, query in PROMETHEUS_QUERIES.items():
+                try:
+                    metric_values[field] = self.prometheus.query_scalar(query)
+                except (requests.RequestException, KeyError, TypeError, ValueError) as error:
+                    metric_values[field] = None
+                    metric_errors.append(f"{field}: {error}")
+            if metric_errors:
+                warnings.append(
+                    f"{len(metric_errors)} Prometheus metric queries failed; "
+                    f"first error: {metric_errors[0]}"
+                )
             try:
-                metric_values[field] = self.prometheus.query_scalar(query)
+                healthy_jobs = self.prometheus.healthy_target_jobs()
             except (requests.RequestException, KeyError, TypeError, ValueError) as error:
-                metric_values[field] = None
-                metric_errors.append(f"{field}: {error}")
-        if metric_errors:
-            warnings.append(
-                f"{len(metric_errors)} Prometheus metric queries failed; "
-                f"first error: {metric_errors[0]}"
-            )
-
-        try:
-            healthy_jobs = self.prometheus.healthy_target_jobs()
-        except (requests.RequestException, KeyError, TypeError, ValueError) as error:
+                healthy_jobs = set()
+                warnings.append(f"Prometheus target health unavailable: {error}")
+        else:
+            metric_values = {name: None for name in PROMETHEUS_QUERIES}
             healthy_jobs = set()
-            warnings.append(f"Prometheus target health unavailable: {error}")
+            warnings.append(
+                "Prometheus metrics container is intentionally disabled in the "
+                "low-memory srsRAN profile; log, TUN and ICMP evidence remain available"
+            )
         required_jobs_up = len(set(REQUIRED_PROMETHEUS_JOBS) & healthy_jobs)
-        if required_jobs_up != len(REQUIRED_PROMETHEUS_JOBS):
+        if metrics_available and required_jobs_up != len(REQUIRED_PROMETHEUS_JOBS):
             missing_jobs = sorted(set(REQUIRED_PROMETHEUS_JOBS) - healthy_jobs)
             warnings.append(f"Prometheus targets not healthy: {', '.join(missing_jobs)}")
 
-        gnb_log = self._container_logs("nr_gnb", warnings) if "nr_gnb" in running else ""
-        ue_log = self._container_logs("nr_ue", warnings) if "nr_ue" in running else ""
-        gnb_log_connected = _latest_event_is_success(
-            gnb_log,
-            "NG Setup procedure is successful",
-            ("SCTP association setup failure", "NG Setup failure"),
+        gnb_log = (
+            self._container_logs(gnb_container, warnings)
+            if gnb_container in running
+            else ""
         )
-        ue_log_registered = _latest_event_is_success(
-            ue_log,
-            "Initial Registration is successful",
-            ("Registration reject", "PLMN selection failure", "Radio link failure"),
+        ue_log = (
+            self._container_logs(ue_container, warnings)
+            if ue_container in running
+            else ""
         )
-        ue_log_pdu_session = _latest_event_is_success(
-            ue_log,
-            "PDU Session establishment is successful",
-            ("PDU Session establishment reject", "PDU Session release"),
-        )
+        if srsran_active:
+            gnb_log_connected = _latest_any_event_is_success(
+                gnb_log,
+                ("==== gNB started ===", "NG Setup procedure is successful"),
+                ("SCTP association setup failure", "NG Setup failure", "Fatal Error"),
+            )
+            ue_log_pdu_session = _latest_any_event_is_success(
+                ue_log,
+                (
+                    "PDU Session Establishment successful",
+                    "PDU Session establishment is successful",
+                ),
+                ("PDU Session Establishment failed", "PDU Session release"),
+            )
+            ue_log_registered = ue_log_pdu_session or _latest_any_event_is_success(
+                ue_log,
+                ("Network attach successful", "RRC Connected"),
+                ("Registration reject", "Radio link failure"),
+            )
+        else:
+            gnb_log_connected = _latest_event_is_success(
+                gnb_log,
+                "NG Setup procedure is successful",
+                ("SCTP association setup failure", "NG Setup failure"),
+            )
+            ue_log_registered = _latest_event_is_success(
+                ue_log,
+                "Initial Registration is successful",
+                ("Registration reject", "PLMN selection failure", "Radio link failure"),
+            )
+            ue_log_pdu_session = _latest_event_is_success(
+                ue_log,
+                "PDU Session establishment is successful",
+                ("PDU Session establishment reject", "PDU Session release"),
+            )
 
-        ue_ipv4 = self._ue_ipv4(warnings) if "nr_ue" in running else None
+        ue_ipv4 = (
+            self._ue_ipv4(ue_container, tunnel_interface, warnings)
+            if ue_container in running
+            else None
+        )
         tunnel = (
-            self._ue_tunnel_counters(warnings)
-            if "nr_ue" in running
+            self._ue_tunnel_counters(ue_container, tunnel_interface, warnings)
+            if ue_container in running
             else {name: None for name in ("rx_bytes", "tx_bytes", "rx_packets", "tx_packets")}
         )
         gateway_ping = (
-            self._ping("192.168.100.1", warnings, "5G gateway ping")
+            self._ping(
+                ue_container,
+                tunnel_interface,
+                "192.168.100.1",
+                warnings,
+                "5G gateway ping",
+            )
             if ue_ipv4
             else PingResult(None, None)
         )
         internet_ping = (
-            self._ping("8.8.8.8", warnings, "Internet ping")
+            self._ping(
+                ue_container,
+                tunnel_interface,
+                "8.8.8.8",
+                warnings,
+                "Internet ping",
+            )
             if ue_ipv4
             else PingResult(None, None)
         )
@@ -404,24 +537,37 @@ class Virtual5GKpiCollector:
                 "contains traffic; use TUN counters and ping as data-plane evidence"
             )
 
-        score = 0
-        score += 20 if core_running == len(CORE_CONTAINERS) else 0
-        score += 10 if not missing_access else 0
-        score += 10 if required_jobs_up == len(REQUIRED_PROMETHEUS_JOBS) else 0
-        score += 10 if (counts["gnb_count"] or 0) >= 1 else 0
-        score += 15 if (
-            (counts["ran_ue_count"] or 0) >= 1
-            and (counts["registered_subscriber_count"] or 0) >= 1
-        ) else 0
-        score += 15 if (
-            (counts["smf_session_count"] or 0) >= 1
-            and (counts["upf_session_count"] or 0) >= 1
-        ) else 0
-        score += 5 if ue_ipv4 else 0
-        score += 10 if gateway_ping.loss_pct == 0 else 0
-        score += 5 if (
-            internet_ping.loss_pct is not None and internet_ping.loss_pct < 100
-        ) else 0
+        if srsran_active:
+            broker_status = self._gnuradio_status(warnings)
+            score = 0
+            score += 20 if core_running == len(core_containers) else 0
+            score += 10 if not missing_access else 0
+            score += 10 if broker_status.get("state") == "running" else 0
+            score += 10 if gnb_log_connected else 0
+            score += 15 if ue_log_registered else 0
+            score += 15 if ue_log_pdu_session else 0
+            score += 5 if ue_ipv4 else 0
+            score += 15 if gateway_ping.loss_pct == 0 else 0
+        else:
+            broker_status = {}
+            score = 0
+            score += 20 if core_running == len(core_containers) else 0
+            score += 10 if not missing_access else 0
+            score += 10 if required_jobs_up == len(REQUIRED_PROMETHEUS_JOBS) else 0
+            score += 10 if (counts["gnb_count"] or 0) >= 1 else 0
+            score += 15 if (
+                (counts["ran_ue_count"] or 0) >= 1
+                and (counts["registered_subscriber_count"] or 0) >= 1
+            ) else 0
+            score += 15 if (
+                (counts["smf_session_count"] or 0) >= 1
+                and (counts["upf_session_count"] or 0) >= 1
+            ) else 0
+            score += 5 if ue_ipv4 else 0
+            score += 10 if gateway_ping.loss_pct == 0 else 0
+            score += 5 if (
+                internet_ping.loss_pct is not None and internet_ping.loss_pct < 100
+            ) else 0
 
         if score < 60:
             quality_status = "error"
@@ -432,26 +578,36 @@ class Virtual5GKpiCollector:
 
         provenance = {
             "container_state": "docker ps",
-            "control_plane": "Open5GS Prometheus exporters",
-            "registration_evidence": "UERANSIM nr_ue/nr_gnb runtime logs",
-            "data_plane_counters": "nr_ue uesimtun0 Linux sysfs",
-            "data_plane_reachability": "ICMP probes through uesimtun0",
+            "control_plane": (
+                "Open5GS Prometheus exporters"
+                if metrics_available
+                else "Open5GS and srsRAN runtime state"
+            ),
+            "registration_evidence": f"{ue_container}/{gnb_container} runtime logs",
+            "data_plane_counters": f"{ue_container} {tunnel_interface} Linux sysfs",
+            "data_plane_reachability": f"ICMP probes through {tunnel_interface}",
         }
+        if srsran_active:
+            provenance["rf_channel"] = "GNU Radio status.json injection manifest"
         return Virtual5GKpiSnapshot(
             timestamp=datetime.now().astimezone().isoformat(),
-            source_system="Open5GS + UERANSIM",
+            source_system=source_system,
             environment="virtual_5g_sa",
             measurement_type="runtime_observation",
             scientific_scope=(
-                "Observed values from a virtual 5G SA protocol lab; not commercial "
+                "Observed values from a virtual Open5GS/srsRAN GNU Radio baseband "
+                "experiment; injected conditions are not commercial alarms or field "
+                "RF measurements."
+                if srsran_active
+                else "Observed values from a virtual 5G SA protocol lab; not commercial "
                 "network PM data and not RF/PHY measurements."
             ),
             quality_status=quality_status,
             quality_score=score,
             running_container_count=all_running,
-            expected_container_count=len(EXPECTED_CONTAINERS),
+            expected_container_count=len(expected_containers),
             core_running_count=core_running,
-            core_expected_count=len(CORE_CONTAINERS),
+            core_expected_count=len(core_containers),
             prometheus_targets_up=required_jobs_up,
             prometheus_targets_expected=len(REQUIRED_PROMETHEUS_JOBS),
             gnb_count=counts["gnb_count"],

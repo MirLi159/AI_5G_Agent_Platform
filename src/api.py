@@ -31,6 +31,7 @@ from src.virtual_camera_runtime import (
     capture_virtual_camera_snapshot,
     virtual_camera_readiness,
 )
+from src.virtual_5g_experiments import experiment_status
 from src.vision_inspector import VisionInspector, decode_image
 
 
@@ -41,7 +42,7 @@ API_VISION_INSPECTOR = VisionInspector()
 
 app = FastAPI(
     title="AI_5G Edge Diagnosis API",
-    version="0.5.0",
+    version="0.6.0",
     description=(
         "Read-only 5G KPI and camera diagnosis API. Model outputs are triage "
         "candidates unless external ground truth is available."
@@ -127,6 +128,7 @@ def health() -> dict:
 @app.get("/connectors/readiness", dependencies=[Depends(require_api_key)])
 def connector_readiness() -> dict:
     camera = virtual_camera_readiness()
+    virtual_5g = experiment_status()
     return {
         "kpi": {
             "configured": bool(
@@ -136,6 +138,14 @@ def connector_readiness() -> dict:
             "pending_device_profile": ["oran_o1", "netconf", "restconf", "snmp", "vendor_pm"],
         },
         "camera": camera,
+        "virtual_5g_experiments": {
+            "active": virtual_5g["active"],
+            "completed_count": virtual_5g["completed_count"],
+            "evaluation_available": virtual_5g["evaluation"] is not None,
+            "memory_stop_threshold_percent": virtual_5g[
+                "memory_stop_threshold_percent"
+            ],
+        },
         "credentials_exposed": False,
         "fire_smoke": {
             "specialized_model_available": FIRE_SMOKE_MODEL_PATH.exists(),
@@ -143,6 +153,14 @@ def connector_readiness() -> dict:
             "site_validation_status": "not_started",
         },
     }
+
+
+@app.get(
+    "/connectors/virtual-5g/experiments",
+    dependencies=[Depends(require_api_key)],
+)
+def virtual_5g_experiment_status() -> dict:
+    return experiment_status()
 
 
 @app.get(

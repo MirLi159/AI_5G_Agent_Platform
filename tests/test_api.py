@@ -18,6 +18,7 @@ from src.api import (
     require_api_key,
     virtual_camera_snapshot,
     virtual_camera_status,
+    virtual_5g_experiment_status,
 )
 from src.device_connectors import CameraSnapshot
 
@@ -53,6 +54,27 @@ def test_virtual_camera_status_uses_shared_readiness(monkeypatch) -> None:
 
     assert payload["configured"] is True
     assert payload["running"] is True
+
+
+def test_virtual_5g_experiment_endpoint_is_read_only(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "src.api.experiment_status",
+        lambda: {
+            "active": None,
+            "completed_count": 2,
+            "latest_completed": {"scenario": "weak_coverage"},
+            "evaluation": {"metrics": {"f1": 0.75}},
+            "supported_scenarios": {"normal": {"is_fault": False}},
+            "memory_stop_threshold_percent": 93.0,
+            "scientific_boundary": "virtual only",
+        },
+    )
+
+    payload = virtual_5g_experiment_status()
+
+    assert payload["completed_count"] == 2
+    assert payload["evaluation"]["metrics"]["f1"] == 0.75
+    assert payload["memory_stop_threshold_percent"] == 93.0
 
 
 def test_virtual_camera_snapshot_endpoint(monkeypatch, tmp_path: Path) -> None:

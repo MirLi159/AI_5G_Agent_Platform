@@ -96,7 +96,10 @@
   - [x] 干净停止后的一键启动与 14 个必要容器端到端健康检查
   - [x] 部署低内存 srsGNB、srsUE 与 GNU Radio ZMQ Broker
   - [x] srsUE 注册、PDU Session、用户面 ping 与联合内存看门狗验收
-  - [ ] 在 GNU Radio 中增加带参数留痕的衰减、噪声与干扰模块
+  - [x] 在 GNU Radio 中增加带参数留痕的衰减、噪声与干扰模块
+  - [x] 六场景实验清单、时间标签、过渡区排除与 KPI 对齐
+  - [x] 透明检测器、混淆矩阵、Precision/Recall/F1 与 Agent 解释
+  - [x] 93% 主机内存主动停止、默认实验后关机与 256 MB Broker 上限
 - [x] 虚拟摄像头闭环
   - [x] FFmpeg 640×360/10 FPS 低内存视频源
   - [x] MediaMTX RTSP、HLS 与本地只读 API

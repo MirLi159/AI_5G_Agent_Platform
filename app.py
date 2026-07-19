@@ -88,6 +88,7 @@ from src.virtual_5g_adapter import (
     SUMMARY_PATH as VIRTUAL_5G_SUMMARY_PATH,
     collect_and_persist as collect_virtual_5g_kpi,
 )
+from src.virtual_5g_experiments import experiment_status as virtual_5g_experiment_status
 from src.virtual_camera_runtime import (
     capture_virtual_camera_snapshot,
     virtual_camera_readiness,
@@ -2579,7 +2580,106 @@ with integration_tab:
             "它与模型 A/B1/B2 的训练字段不同，因此不会被强行送入已有模型。"
         )
     else:
-        st.info("启动 Open5GS、nr_gnb 和 nr_ue 后，点击上方按钮采集第一条运行态 KPI。")
+        st.info("启动 Open5GS 和虚拟 RAN/UE 后，点击上方按钮采集第一条运行态 KPI。")
+
+    st.subheader("GNU Radio 故障注入评估")
+    virtual_experiments = virtual_5g_experiment_status()
+    active_experiment = virtual_experiments.get("active") or {}
+    virtual_evaluation = virtual_experiments.get("evaluation") or {}
+    evaluation_metrics = virtual_evaluation.get("metrics", {})
+    evaluation_columns = st.columns(5)
+    evaluation_columns[0].metric(
+        "已完成实验",
+        virtual_experiments.get("completed_count", 0),
+    )
+    evaluation_columns[1].metric(
+        "当前场景",
+        active_experiment.get("label_zh", "未运行"),
+    )
+    evaluation_columns[2].metric(
+        "可评估窗口",
+        virtual_evaluation.get("eligible_samples", 0),
+    )
+    evaluation_columns[3].metric(
+        "实验 F1",
+        (
+            f"{evaluation_metrics['f1']:.3f}"
+            if evaluation_metrics.get("f1") is not None
+            else "待生成"
+        ),
+    )
+    evaluation_columns[4].metric(
+        "内存停止线",
+        f"{virtual_experiments.get('memory_stop_threshold_percent', 93):.0f}%",
+    )
+
+    scenario_rows = []
+    for scenario, spec in virtual_experiments.get("supported_scenarios", {}).items():
+        scenario_rows.append(
+            {
+                "场景": spec.get("label_zh", scenario),
+                "类型": "故障" if spec.get("is_fault") else "正常基线",
+                "作用域": spec.get("domain"),
+                "默认参数": json.dumps(
+                    spec.get("defaults", {}), ensure_ascii=False, sort_keys=True
+                ),
+            }
+        )
+    if scenario_rows:
+        st.dataframe(pd.DataFrame(scenario_rows), width="stretch", hide_index=True)
+
+    if virtual_evaluation:
+        confusion = virtual_evaluation.get("confusion_matrix", {})
+        agent_interpretation = virtual_evaluation.get("agent_interpretation", {})
+        result_rows = [
+            {
+                "指标": "Precision",
+                "数值": evaluation_metrics.get("precision"),
+            },
+            {"指标": "Recall", "数值": evaluation_metrics.get("recall")},
+            {"指标": "F1", "数值": evaluation_metrics.get("f1")},
+            {"指标": "Accuracy", "数值": evaluation_metrics.get("accuracy")},
+            {"指标": "TP / FP", "数值": f"{confusion.get('tp', 0)} / {confusion.get('fp', 0)}"},
+            {"指标": "FN / TN", "数值": f"{confusion.get('fn', 0)} / {confusion.get('tn', 0)}"},
+        ]
+        st.dataframe(pd.DataFrame(result_rows), width="stretch", hide_index=True)
+        if agent_interpretation:
+            st.info(agent_interpretation.get("conclusion", ""))
+            with st.expander("Agent 证据与复查建议"):
+                for evidence in agent_interpretation.get("evidence", []):
+                    st.write(f"- {evidence}")
+                for check in agent_interpretation.get("recommended_checks", []):
+                    st.write(f"- {check}")
+        per_scenario = virtual_evaluation.get("per_scenario", {})
+        if per_scenario:
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "场景": value.get("label_zh", scenario),
+                            "有效窗口": value.get("samples", 0),
+                            "检出窗口": value.get("predicted_anomalies", 0),
+                            "检出率": value.get("detection_rate"),
+                        }
+                        for scenario, value in per_scenario.items()
+                    ]
+                ),
+                width="stretch",
+                hide_index=True,
+            )
+        st.download_button(
+            "导出虚拟故障评估 JSON",
+            data=json.dumps(virtual_evaluation, ensure_ascii=False, indent=2),
+            file_name="virtual_5g_fault_evaluation.json",
+            mime="application/json",
+            key="download_virtual_5g_fault_evaluation",
+        )
+    else:
+        st.info("尚无完成的正常与故障实验窗口，评估指标保持锁定。")
+    st.caption(
+        "这里的标签来自受控虚拟射频注入，只验证虚拟实验检测器；"
+        "不会替代模型 A/B1/B2 的原始数据集标签或商用网络告警。"
+    )
 
     st.subheader("虚拟摄像头与视觉 Agent")
     camera_columns = st.columns(5)

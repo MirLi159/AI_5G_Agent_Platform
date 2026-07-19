@@ -17,9 +17,10 @@
 ## 设备接入与服务化
 
 - `src/device_connectors.py` 提供 KPI 文件目录、流式 HTTPS CSV 和 RTSP/RTSPS/HTTP 摄像头抓帧底座，输出来源哈希并隐藏 URL 中的账号、密码和查询参数。
-- `src/virtual_5g_adapter.py` 从 Open5GS Prometheus、Docker、UERANSIM 日志、UE TUN 计数和 ICMP 探针采集运行态 KPI，并保留跨来源矛盾与科学边界。
+- `src/virtual_5g_adapter.py` 从 Open5GS Prometheus、Docker、UERANSIM/srsRAN 日志、UE TUN 计数和 ICMP 探针采集运行态 KPI，并保留跨来源矛盾与科学边界。
+- `src/virtual_5g_experiments.py` 对 GNU Radio 六场景记录自动标签、KPI 时间对齐、过渡区排除、透明检测评估和 Agent 解释；标签不与模型 A/B1/B2 混用。
 - `src/virtual_camera_runtime.py` 读取 FFmpeg/MediaMTX 运行态、核验 PID、隐藏凭据，并将 RTSP 抓拍送入 OpenCV 或视觉 Agent。
-- `src/api.py` 额外提供 `/connectors/virtual-camera`、`/snapshot` 和 `/inspect`；大 KPI 上传采用流式落盘，不会一次性装入内存。
+- `src/api.py` 额外提供虚拟摄像头与 `/connectors/virtual-5g/experiments` 只读状态接口；大 KPI 上传采用流式落盘，不会一次性装入内存。
 - PyTorch、CUDA、Ultralytics、模型 B2 和 Autoencoder 均按需加载；只打开页面、检查 API 或运行 OpenCV 时不会提前占用重型推理内存。
 - `Dockerfile` 与 `compose.yaml` 描述 FastAPI 和 Streamlit 双服务，并为每个服务设置 1 GB 内存上限。
 - 当前重点是虚拟 5G 和虚拟摄像头闭环；真实设备接口保留为后续只读扩展，不作为本项目验收前提。
@@ -112,7 +113,7 @@ select_kpi_model
 | B2 | SHIELD Dataset v1；官方 r0 LSTM；标签文件审计 | 649 个窗口中 175 个超过 0.5，合并为 8 个候选事件；67.5% 窗口靠近阈值；50.2% 特征处于极端缩放区 | 发布包没有逐窗口标签或攻击时间表，不计算 Accuracy/F1；输入与官方 scaler 训练分布明显偏移，输出仅作干扰候选 |
 | Agent | 4 个确定性证据契约场景 | 状态判断、拒答行为和来源完整性均为 100%，无不受支持的“已确认”结论 | 这是逻辑契约测试，不代表现场故障诊断准确率 |
 | 视觉 | OpenCV、通用 YOLO11n 与 D-Fire 专用烟火 YOLO11n | D-Fire 测试集：Precision 0.598、Recall 0.523、mAP50 0.568、mAP50-95 0.288；烟雾 mAP50 0.619，火焰 mAP50 0.517 | 两阶段共 7 个完整训练轮次的公开数据基线；尚无机房现场样本，不宣称现场烟火准确率 |
-| 虚拟 5G | Open5GS 核心网 + UERANSIM gNB/UE | 低内存配置下 14/14 个必要容器运行，gNB/UE/SMF/UPF 会话均为 1，UE 到 UPF 网关 0% 丢包 | WebUI、NSSF 和 Grafana 为可选服务；运行态观测不是随机数据，也不是商用 PM 或真实射频测量 |
+| 虚拟 5G | Open5GS + UERANSIM/srsRAN + GNU Radio | 低内存路径完成注册、PDU 会话和用户面验证；支持正常、弱覆盖、高噪声、窄带、宽带和突发干扰的参数留痕、自动标签与 KPI 对齐 | 93% 主机内存主动停止；注入标签只验证虚拟实验分支，不是商用告警或现场射频测量 |
 | 测试 | 模型、时序评估、漂移、路由、Agent、API、连接器、数据库和 UI | 85 passed | 三条真实数据链路、模型 A 三基线、B1 冠军/挑战者隔离、B2 标签边界、虚拟 5G 质检、Agent 证据契约、流式上传与 Streamlit 均纳入回归测试 |
 
 详细数据审计见 [docs/data_sources.md](docs/data_sources.md)，烟火数据与模型报告见 [docs/fire_smoke_model.md](docs/fire_smoke_model.md)，开发状态见 [docs/task_tree.md](docs/task_tree.md)。
