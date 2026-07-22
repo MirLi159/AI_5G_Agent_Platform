@@ -85,6 +85,14 @@ def create_report(
         "diagnostic_status": "provisional",
         "confidence": 0.0,
         "confidence_policy": "triage heuristic; not a calibrated fault probability",
+        "calibration_status": "uncalibrated",
+        "joint_evidence_strength": 0.0,
+        "fusion_method": "not_available",
+        "event_context": {},
+        "correlation": {},
+        "modality_evidence": {},
+        "conflicts": [],
+        "conflict_matrix_version": "not_available",
         "ground_truth_status": "unavailable",
         "hypotheses": [],
         "supporting_evidence": [],
@@ -204,6 +212,18 @@ def create_report(
         diagnostic_status=assessment["diagnostic_status"],
         confidence=assessment["confidence"],
         confidence_policy=assessment["confidence_policy"],
+        calibration_status=assessment.get("calibration_status", "uncalibrated"),
+        joint_evidence_strength=assessment.get(
+            "joint_evidence_strength", assessment["confidence"]
+        ),
+        fusion_method=assessment.get("fusion_method", "not_available"),
+        event_context=assessment.get("event_context", {}),
+        correlation=assessment.get("correlation", {}),
+        modality_evidence=assessment.get("modality_evidence", {}),
+        conflicts=assessment.get("conflicts", []),
+        conflict_matrix_version=assessment.get(
+            "conflict_matrix_version", "not_available"
+        ),
         ground_truth_status=assessment["ground_truth_status"],
         hypotheses=assessment.get("hypotheses", []),
         contradicting_evidence=assessment.get("contradicting_evidence", []),
@@ -230,7 +250,10 @@ def save_report(report: DiagnosisReport, directory: Path = REPORTS_DIR) -> dict:
         f"- 时间：{payload['created_at']}",
         f"- 风险：{RISK_LABELS[report.risk_level]} ({report.risk_score})",
         f"- 诊断状态：{report.diagnostic_status}",
-        f"- 诊断置信度：{report.confidence:.1%}",
+        f"- 联合证据强度：{report.joint_evidence_strength:.1%}",
+        f"- 校准状态：{report.calibration_status}",
+        f"- 融合方法：{report.fusion_method}",
+        f"- 对齐状态：{report.correlation.get('status', 'not_available')}",
         f"- 真实标签状态：{report.ground_truth_status}",
         f"- 摘要：{report.summary}",
         "",
@@ -245,6 +268,11 @@ def save_report(report: DiagnosisReport, directory: Path = REPORTS_DIR) -> dict:
         "",
         "## 冲突或限制",
         *[f"- {item}" for item in report.contradicting_evidence],
+        *[
+            f"- [{item.get('severity', 'unknown')}] {item.get('id')}: "
+            f"{item.get('description', '')}"
+            for item in report.conflicts
+        ],
         "",
         "## 尚缺证据",
         *[f"- {item}" for item in report.missing_evidence],

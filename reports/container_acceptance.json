@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-07-19T23:27:56.7388848+08:00",
+  "status": "passed",
+  "build": {
+    "api_image": "sha256:4b0923513e29ab6081b20ea1ba201413aff6a615202d1d1336c08f7015b35fba",
+    "web_image": "sha256:0cfe6b9d380bcd0eecf764fc6114d5e3582fb613c109aba0ccefa62a3c372820",
+    "image_content_size_bytes_each": 752151195,
+    "torch": "2.13.0+cpu",
+    "torchvision": "0.28.0+cpu",
+    "opencv": "5.0.0",
+    "cuda_available": false,
+    "pip_check": "passed"
+  },
+  "limits_per_service": {
+    "memory_bytes": 671088640,
+    "cpus": 1.0,
+    "pids": 128,
+    "math_threads": 1,
+    "automatic_restart_in_low_memory_profile": false
+  },
+  "health": {
+    "api_url": "http://127.0.0.1:8000/health",
+    "api_status": "ready",
+    "api_version": "0.6.0",
+    "web_url": "http://127.0.0.1:8501/_stcore/health",
+    "web_status_code": 200,
+    "controlled_api_restart_recovered": true
+  },
+  "observed_memory": {
+    "successful_build_host_sampled_peak_percent": 88.3,
+    "post_restart_host_percent": 84.5,
+    "api_after_restart_mib": 212.0,
+    "web_after_restart_mib": 82.5,
+    "hard_stop_percent": 90.0,
+    "user_required_ceiling_percent": 95.0
+  },
+  "scope": {
+    "container_runtime": "CPU-only to minimize Docker/WSL memory",
+    "windows_local_runtime": "CUDA remains available for local GPU inference and training",
+    "restart_policy": "The low-memory profile disables unattended restart loops; controlled restart recovery was tested."
+  }
+}

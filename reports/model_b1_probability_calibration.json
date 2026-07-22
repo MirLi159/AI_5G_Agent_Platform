@@ -1,0 +1,105 @@
+{
+  "method": "platt_sigmoid_on_logit_score",
+  "coefficient": 0.7743832369926472,
+  "intercept": 0.2547629493591121,
+  "calibration_rows": 13256,
+  "positive_rows": 2080,
+  "negative_rows": 11176,
+  "model_key": "model_b1",
+  "status": "calibrated_on_run_disjoint_validation_testbed_labels",
+  "output_semantics": "SpotLight physical-testbed anomaly probability",
+  "validation_run_ids": [
+    "anomaly/MIXED/MIXED/mixed1",
+    "baseline/1UE/telco-2.csv.2024-02-11T22_47_30...2024-02-11T22_57_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_58_36...2024-02-12T02_08_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A35%3A37...2024-02-14T01%3A45%3A37.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A20%3A20...2024-02-13T02%3A30%3A20.zip"
+  ],
+  "test_run_ids": [
+    "anomaly/MIXED/MIXED/mixed3",
+    "anomaly/MIXED/MIXED_SHORT/mixed1",
+    "anomaly/MIXED/MIXED_SHORT/mixed5",
+    "anomaly/NETWORK",
+    "anomaly/PDCP",
+    "anomaly/RADIO",
+    "baseline/1UE/telco-2.csv.2024-02-11T22_37_30...2024-02-11T22_47_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-11T23_27_30...2024-02-11T23_37_30.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T00_58_36...2024-02-12T01_08_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-12T01_48_36...2024-02-12T01_58_36.zip",
+    "baseline/1UE/telco-2.csv.2024-02-13T23%3A45%3A37...2024-02-13T23%3A55%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T00%3A35%3A37...2024-02-14T00%3A45%3A37.zip",
+    "baseline/1UE/telco-2.csv.2024-02-14T01%3A25%3A37...2024-02-14T01%3A35%3A37.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T00%3A30%3A20...2024-02-13T00%3A40%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T01%3A20%3A20...2024-02-13T01%3A30%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T02%3A10%3A20...2024-02-13T02%3A20%3A20.zip",
+    "baseline/5UE/telco-2.csv.2024-02-13T03%3A00%3A20...2024-02-13T03%3A10%3A20.zip",
+    "baseline/7UE-Ping/telco-2.csv.2024-02-15T11%3A39%3A39...2024-02-15T11%3A49%3A39.zip"
+  ],
+  "selection_policy": "The sigmoid method was fixed before frozen-test evaluation; test labels did not fit the calibrator.",
+  "validation_metrics": {
+    "raw_run_balanced": {
+      "rows": 13256,
+      "prevalence": 0.07228496959165943,
+      "mean_probability": 0.05626500488099711,
+      "brier_score": 0.03779626824488439,
+      "log_loss": 0.12757163712837566,
+      "expected_calibration_error_10bin": 0.02429098351570577,
+      "roc_auc": 0.959350897299747
+    },
+    "calibrated_run_balanced": {
+      "rows": 13256,
+      "prevalence": 0.07228496959165943,
+      "mean_probability": 0.07229621849966619,
+      "brier_score": 0.0370355174862506,
+      "log_loss": 0.1202097006837341,
+      "expected_calibration_error_10bin": 0.01318702919629886,
+      "roc_auc": 0.959350897299747
+    }
+  },
+  "frozen_test_metrics": {
+    "raw_row_level": {
+      "rows": 62538,
+      "prevalence": 0.09966740221945057,
+      "mean_probability": 0.08583358197513265,
+      "brier_score": 0.07723219519134403,
+      "log_loss": 0.2523839207785745,
+      "expected_calibration_error_10bin": 0.05110109551812933,
+      "roc_auc": 0.8480099213257628
+    },
+    "calibrated_row_level": {
+      "rows": 62538,
+      "prevalence": 0.09966740221945057,
+      "mean_probability": 0.13121638730077326,
+      "brier_score": 0.07669689588022954,
+      "log_loss": 0.24990567603405933,
+      "expected_calibration_error_10bin": 0.04955761928191825,
+      "roc_auc": 0.8480099213257628
+    },
+    "raw_run_balanced": {
+      "rows": 62538,
+      "prevalence": 0.06925940827483638,
+      "mean_probability": 0.07045408488232381,
+      "brier_score": 0.04557868698551787,
+      "log_loss": 0.14496712600787928,
+      "expected_calibration_error_10bin": 0.024529375231958406,
+      "roc_auc": 0.9348539923309835
+    },
+    "calibrated_run_balanced": {
+      "rows": 62538,
+      "prevalence": 0.06925940827483638,
+      "mean_probability": 0.09767769564162558,
+      "brier_score": 0.04655093890291776,
+      "log_loss": 0.15039514197806314,
+      "expected_calibration_error_10bin": 0.03374394391895235,
+      "roc_auc": 0.9348539923309835
+    }
+  },
+  "scientific_boundary": "This calibration is valid only for the labelled SpotLight physical testbed distribution. It is not calibrated for commercial-network fault probability, Model A, SHIELD, or camera incidents.",
+  "deployment_status": "rejected",
+  "acceptance_rule": "Frozen-test run-balanced Brier score and 10-bin ECE must both not worsen.",
+  "improvement_positive_is_better": {
+    "brier_score": -0.0009722519173998925,
+    "expected_calibration_error_10bin": -0.009214568686993944
+  },
+  "reason": "The fixed calibrator worsened at least one run-balanced probability-quality metric and is retained for audit only."
+}

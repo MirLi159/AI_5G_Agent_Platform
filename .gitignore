@@ -1,44 +1,82 @@
+# Python virtual environments
 .venv/
-.venv_cpu_backup/
-backups/
+.venv cpu backup/
+venv/
+env/
+
+# Python cache
 __pycache__/
 *.py[cod]
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
+# Secrets and local config
 .env
 .env.*
 !.env.example
 .streamlit/secrets.toml
 
+# Local IDE settings
+.vscode/
+!.vscode/settings.json
+
+# Data files
 data/raw/
 data/external/
 data/processed/
 data/uploads/
 data/ingestion/
 data/runtime/
+data/archive/
 data/*.db
 data/*.db-*
+
+# Model files
 models/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.joblib
+*.pkl
+
+# Runtime and generated outputs
 runs/
 outputs/
-reports/model_a_benchmark_scores.csv.gz
+reports/campaigns/
+reports/vision_demo/
 reports/*.log
+reports/*.csv
+reports/*.csv.gz
+reports/*.xlsx
+reports/*.html
 reports/DIA-*.json
 reports/DIA-*.md
 reports/vision-*.jpg
-reports/yolo_demo_annotated.jpg
-reports/vision_demo/
 reports/*predictions*.csv*
 reports/model_a_scores.csv.gz
 reports/model_a_evidence_events.csv
 reports/model_a_evidence_labels.csv.gz
 reports/virtual_5g_kpi_summary.json
 
-*.pt
-*.onnx
-*.engine
+# Media files
 *.mp4
 *.avi
 *.mov
+*.mkv
 
-.vscode/*
-!.vscode/settings.json
+# Archives
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -31,6 +31,14 @@ class DiagnosisReport(BaseModel):
     diagnostic_status: DiagnosticStatus = "provisional"
     confidence: float = Field(default=0.0, ge=0, le=1)
     confidence_policy: str = "triage heuristic; not a calibrated fault probability"
+    calibration_status: str = "uncalibrated"
+    joint_evidence_strength: float = Field(default=0.0, ge=0, le=1)
+    fusion_method: str = "not_available"
+    event_context: dict[str, Any] = Field(default_factory=dict)
+    correlation: dict[str, Any] = Field(default_factory=dict)
+    modality_evidence: dict[str, Any] = Field(default_factory=dict)
+    conflicts: list[dict[str, Any]] = Field(default_factory=list)
+    conflict_matrix_version: str = "not_available"
     ground_truth_status: GroundTruthStatus = "unavailable"
     hypotheses: list[DiagnosisHypothesis] = Field(default_factory=list)
     contradicting_evidence: list[str] = Field(default_factory=list)

@@ -18,14 +18,33 @@
 
 - `src/device_connectors.py` 提供 KPI 文件目录、流式 HTTPS CSV 和 RTSP/RTSPS/HTTP 摄像头抓帧底座，输出来源哈希并隐藏 URL 中的账号、密码和查询参数。
 - `src/virtual_5g_adapter.py` 从 Open5GS Prometheus、Docker、UERANSIM/srsRAN 日志、UE TUN 计数和 ICMP 探针采集运行态 KPI，并保留跨来源矛盾与科学边界。
-- `src/virtual_5g_experiments.py` 对 GNU Radio 六场景记录自动标签、KPI 时间对齐、过渡区排除、透明检测评估和 Agent 解释；标签不与模型 A/B1/B2 混用。
+- `src/virtual_5g_experiments.py` 对 GNU Radio 六场景记录自动标签、KPI 时间对齐与质检、过渡区排除、低/中/高强度重复评估、Wilson 95% 区间和 Agent 解释；标签不与模型 A/B1/B2 混用。
 - `src/virtual_camera_runtime.py` 读取 FFmpeg/MediaMTX 运行态、核验 PID、隐藏凭据，并将 RTSP 抓拍送入 OpenCV 或视觉 Agent。
 - `src/api.py` 额外提供虚拟摄像头与 `/connectors/virtual-5g/experiments` 只读状态接口；大 KPI 上传采用流式落盘，不会一次性装入内存。
 - PyTorch、CUDA、Ultralytics、模型 B2 和 Autoencoder 均按需加载；只打开页面、检查 API 或运行 OpenCV 时不会提前占用重型推理内存。
-- `Dockerfile` 与 `compose.yaml` 描述 FastAPI 和 Streamlit 双服务，并为每个服务设置 1 GB 内存上限。
+- `Dockerfile` 与 `compose.yaml` 描述 FastAPI 和 Streamlit 双服务；`compose.lowmem.yaml` 将每个服务限制为 640 MB、单 CPU 和单线程数学运行时。容器固定使用官方 CPU PyTorch，避免在 WSL 中重复安装 CUDA；Windows 本地环境仍可使用 RTX 4060。
 - 当前重点是虚拟 5G 和虚拟摄像头闭环；真实设备接口保留为后续只读扩展，不作为本项目验收前提。
 
 完整路线、协议选择、安全要求和分阶段验收见 [设备与摄像头接入方案](docs/device_integration_plan.md)，虚拟网络见 [Open5GS + srsRAN + GNU Radio 实验说明](docs/virtual_5g_lab.md)，视频链路见 [FFmpeg + MediaMTX 虚拟摄像头](docs/virtual_camera_lab.md)，演示顺序见 [三分钟演示脚本](docs/demo_script.md)。
+
+> 注意：紧随其后的 25 条 KPI/19 个窗口是历史中等强度快照；最新结论以本文件的“2026-07-21 最终虚拟 5G 验收快照”和 `campaign-final-v17-20260721` 报告为准。
+
+当前虚拟 5G **六场景连续全栈验收已完成**：Open5GS、srsRAN、UE 与 GNU Radio 完成注册、PDU 会话和用户面检查，正式运行生成 25 条 KPI、19 条可对齐窗口（18 条进入评分），时间质检为 `ok`。中等强度场景下透明规则检测器 `TP=0、FP=0、FN=16、TN=2、Recall=0、F1=0`，说明链路和标签流程可用，但现有运行态 KPI 尚不足以识别这些 RF 扰动；该结果不得描述为故障诊断已达标。
+
+当前 Docker **低内存双服务验收已完成**：镜像内为 `torch 2.13.0+cpu` 与 `torchvision 0.28.0+cpu`，API 和 Web 均通过健康检查；受控重启后 API 恢复为 `ready`。两个容器各限制为 640 MB/1 CPU/128 PIDs，验收时 API/Web 分别约占 212/83 MiB，最终镜像构建的主机内存采样峰值为 88.3%，未越过 90% 安全线。机器可读证据见 `reports/container_acceptance.json`。
+
+## 2026-07-21 最终虚拟 5G 验收快照
+
+本节覆盖本轮最终活动 `campaign-final-v17-20260721`，优先于下方历史实验快照。实验只使用虚拟 Open5GS + srsRAN + GNU Radio/ZMQ 链路，不代表商用网络告警、真实射频测量或现场故障真值。
+
+- 完成 16 个实验运行：1 个 `normal` 基线，加 6 类故障场景各 `low/medium/high` 1 次；全部状态为 `completed`，没有失败或内存中断记录。
+- 六类场景为：`weak_coverage`、`high_noise`、`narrowband_interference`、`wideband_interference`、`burst_interference`，以及正常基线。实验标签只来自受控 GNU Radio 注入参数。
+- 评估范围为 179 条本活动源观测、61 条进入评估流程的观测窗口；混淆矩阵计入 44 个窗口：`TP=24, FP=0, FN=18, TN=2`。
+- 透明规则检测器指标为 Precision `1.000`、Recall `0.571`、F1 `0.727`、Accuracy `0.591`。Wilson 95% 区间为 Precision `[0.862, 1.000]`、Recall `[0.422, 0.709]`、Accuracy `[0.444, 0.723]`。
+- 分场景检测率：弱覆盖 `6/9=0.667`，高噪声 `6/6=1.000`，窄带干扰 `0/9=0.000`，宽带干扰 `7/9=0.778`，突发干扰 `5/9=0.556`，正常基线 `0/2=0.000`。
+- 窄带干扰的 9 个窗口全部漏检，是当前透明规则对 RF 单音扰动的明确盲点；不能把该结果写成“六类故障均已识别”。后续应增加频域功率、峰度/谱峰、CQI/MCS/BLER 与 RSRP/SINR 的稳定观测，并用新的独立重复实验验证。
+- 机器可读产物位于 `reports/campaigns/campaign-final-v17-20260721.json`、`data/processed/campaigns/campaign-final-v17-20260721_predictions.csv`、`reports/virtual_5g_alignment_quality.json` 和 `data/processed/virtual_5g_experiments.jsonl`。
+- 低内存策略为 WSL `1536MB/4 CPU`、实验保护线 `88%` 或可用内存低于 `1.5GB` 即停止，GNU Radio `256MB`、srsGNB/srsUE 各 `896MB`；本轮主机采样峰值约 `69.2%`。实验结束后已停止容器、Docker Desktop 和 WSL。
 
 ## 已实现功能
 
@@ -103,6 +122,8 @@ select_kpi_model
 
 ## 当前实验结果
 
+> 表中的虚拟 5G 行保留早期中等强度验收快照，最新结论以“2026-07-21 最终虚拟 5G 验收快照”和 `campaign-final-v17-20260721` 报告为准；虚拟规则检测器指标不能替代模型 A/B1/B2 的真实数据评估。
+
 | 模型 | 数据与评估 | 当前结果 | 科学口径 |
 |---|---|---|---|
 | A | 2,213,361 行商用现网 KPI；时间切分 | 54,192 个异常候选；训练/验证/测试异常率 2.04%/2.75%/3.92%；测试段 1 个显著和 1 个中度漂移特征 | 无故障标签，不报告 Accuracy/F1，不把离群点写成已确认故障 |
@@ -113,10 +134,23 @@ select_kpi_model
 | B2 | SHIELD Dataset v1；官方 r0 LSTM；标签文件审计 | 649 个窗口中 175 个超过 0.5，合并为 8 个候选事件；67.5% 窗口靠近阈值；50.2% 特征处于极端缩放区 | 发布包没有逐窗口标签或攻击时间表，不计算 Accuracy/F1；输入与官方 scaler 训练分布明显偏移，输出仅作干扰候选 |
 | Agent | 4 个确定性证据契约场景 | 状态判断、拒答行为和来源完整性均为 100%，无不受支持的“已确认”结论 | 这是逻辑契约测试，不代表现场故障诊断准确率 |
 | 视觉 | OpenCV、通用 YOLO11n 与 D-Fire 专用烟火 YOLO11n | D-Fire 测试集：Precision 0.598、Recall 0.523、mAP50 0.568、mAP50-95 0.288；烟雾 mAP50 0.619，火焰 mAP50 0.517 | 两阶段共 7 个完整训练轮次的公开数据基线；尚无机房现场样本，不宣称现场烟火准确率 |
-| 虚拟 5G | Open5GS + UERANSIM/srsRAN + GNU Radio | 低内存路径完成注册、PDU 会话和用户面验证；支持正常、弱覆盖、高噪声、窄带、宽带和突发干扰的参数留痕、自动标签与 KPI 对齐 | 93% 主机内存主动停止；注入标签只验证虚拟实验分支，不是商用告警或现场射频测量 |
-| 测试 | 模型、时序评估、漂移、路由、Agent、API、连接器、数据库和 UI | 85 passed | 三条真实数据链路、模型 A 三基线、B1 冠军/挑战者隔离、B2 标签边界、虚拟 5G 质检、Agent 证据契约、流式上传与 Streamlit 均纳入回归测试 |
+| 虚拟 5G | Open5GS + UERANSIM/srsRAN + GNU Radio | 六场景低内存全栈验收完成；25 条 KPI、19 条有效对齐窗口，时间质检 `ok`；透明规则检测器 F1=0，后续需增加 PHY/RF 指标 | 90% 主机内存主动停止；注入标签只验证虚拟实验分支，不是商用告警或现场射频测量 |
+| 测试 | 模型、时序评估、漂移、路由、Agent、API、连接器、数据库和 UI | 121 passed | 三条真实数据链路、模型 A 融合消融、B1 校准门禁、B2 标签边界、跨模态对齐与冲突处理、公开视觉外测、虚拟 5G 质检、流式上传和 Streamlit 均纳入回归测试 |
+
+最新回归结果为 **130 passed**；其中最终虚拟 5G 活动的标签和评估结果独立留存在 `reports/campaigns/campaign-final-v17-20260721.json`，不会覆盖模型 A/B1/B2 的原始评估口径。
 
 详细数据审计见 [docs/data_sources.md](docs/data_sources.md)，烟火数据与模型报告见 [docs/fire_smoke_model.md](docs/fire_smoke_model.md)，开发状态见 [docs/task_tree.md](docs/task_tree.md)。
+
+## 本轮证据融合与外部验证
+
+- **站点与时间对齐**：综合诊断支持 KPI 站点/窗口和摄像头站点/采集时间元数据。严格同站同窗才允许跨模态增强；错站、错时或元数据不足时只保留各自证据，不进行联合加分。
+- **联合证据强度**：按 `raw_strength × reliability` 计算单模态有效证据，对齐后使用 noisy-OR；配置、权重依据与显式冲突矩阵位于 `config/evidence_fusion.json`。输出是分诊强度，不是真实故障概率。
+- **模型 A 完整融合消融**：在 2,213,361 行评分上运行 3 个单模型、4 个分数融合、6 个两两 OR/AND 和 3 个三模型投票，共 16 组。任一模型候选 90,251 条，2/3 共识 53,146 条，复核量下降 41.1%；三模型一致 15,626 条。由于没有故障真值，实验不计算 Accuracy/Precision/Recall/F1，也不宣称某一融合最准确。
+- **B1 概率校准门禁**：Platt 校准仅在 13,256 行独立验证运行上拟合。它在验证集改善 Brier/ECE，但在 62,538 行冻结测试的运行均衡口径下两项均恶化，因此状态为 `rejected`，只保留审计报告，不进入 Agent 正式推理。
+- **视觉公开外测**：D-Fire 21,527 张图像用于训练/内部测试；FURG CC0 固定提交含 23 个视频与 17,936 个火焰框，用冻结阈值按完整视频 1 FPS 外测。940 帧上帧级 F1 0.685、火焰框 AP50 0.235，视频级检出 15/17，6 个负视频均无火焰告警。该结果只证明公开跨数据集原型能力，不是机房现场准确率。
+- **来源质检**：许可明确的 D-Fire 与 FURG 可使用；FASDD 因未核验到明确许可证保持隔离；MIVIA 和 Zenodo Indoor Fire Smoke 在条款确认前禁止自动下载。安全演练只允许遮挡、光照、预录蒸汽和 FDS 仿真，禁止在设备附近制造明火、电气故障、烟或水。
+
+联合公式、事件元数据和冲突矩阵见 [联合证据说明](docs/evidence_fusion.md)，公开视频来源与安全演练见 [视觉验证方案](docs/vision_validation_protocol.md)。
 
 ## 项目结构
 
@@ -177,7 +211,20 @@ scripts\start_virtual_camera.cmd
 python scripts\run_vision_inspection.py
 python scripts\build_demo_video.py
 python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
-python -m streamlit run app.py
+scripts\start_ai5g_local_lowmem.cmd
+```
+
+低内存 Docker 双服务运行方式：
+
+```powershell
+docker compose -f compose.yaml -f compose.lowmem.yaml build
+docker compose -f compose.yaml -f compose.lowmem.yaml up -d
+docker compose -f compose.yaml -f compose.lowmem.yaml ps
+
+# 使用结束后释放 Docker/WSL 内存
+docker compose -f compose.yaml -f compose.lowmem.yaml down
+docker desktop stop
+wsl --shutdown
 ```
 
 浏览器打开 Streamlit `http://localhost:8501`，FastAPI 交互文档位于 `http://localhost:8000/docs`。
@@ -185,7 +232,20 @@ python -m streamlit run app.py
 
 虚拟摄像头默认地址为 `rtsp://127.0.0.1:8554/ai5g-camera`，HLS 地址为
 `http://127.0.0.1:8888/ai5g-camera/index.m3u8`。本机脚本在物理内存达到
-93% 前拒绝继续启动；日常演示不要同时启动完整 5G 栈、Docker 双服务和重型训练。
+88% 或可用内存低于 1.5 GiB 时主动停止；日常演示不要同时启动完整 5G 栈、Docker 双服务和重型训练。
+
+低内存虚拟 5G 实验示例：
+
+```powershell
+scripts\run_virtual_5g_fault_campaign.cmd `
+  --start-lab `
+  --severities low medium high `
+  --repetitions 1 `
+  --memory-stop-percent 88 `
+  --minimum-available-gb 1.5
+```
+
+脚本只使用完整结束且互不重叠的实验区间生成标签；内存中断、失败、时间戳无效或区间歧义的数据不会进入 Precision、Recall、F1。
 
 ## 从数据源复现
 

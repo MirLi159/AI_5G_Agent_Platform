@@ -21,6 +21,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 VISION_PIPELINE_VERSION = "2.0.0"
 GENERIC_MODEL_PATH = PROJECT_ROOT / "models" / "yolo11n.pt"
 FIRE_SMOKE_MODEL_PATH = PROJECT_ROOT / "models" / "fire_smoke_yolo11n.pt"
+FURG_EXTERNAL_VALIDATION_PATH = PROJECT_ROOT / "reports" / "furg_external_validation.json"
 DEFAULT_MODEL_PATH = (
     FIRE_SMOKE_MODEL_PATH if FIRE_SMOKE_MODEL_PATH.exists() else GENERIC_MODEL_PATH
 )
@@ -143,7 +144,13 @@ class VisionInspector:
             "model_path": str(self.model_path),
             "model_scope": model_scope,
             "site_validation_status": (
-                "not_started" if model_scope == "specialized_fire_smoke" else "not_applicable"
+                (
+                    "public_external_completed"
+                    if FURG_EXTERNAL_VALIDATION_PATH.exists()
+                    else "not_started"
+                )
+                if model_scope == "specialized_fire_smoke"
+                else "not_applicable"
             ),
             "yolo_enabled": run_yolo,
             "device": device_name,

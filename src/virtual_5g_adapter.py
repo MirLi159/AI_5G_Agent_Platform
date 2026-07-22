@@ -11,6 +11,14 @@ from pathlib import Path
 from typing import Callable, Sequence
 
 import requests
+from websockets.exceptions import WebSocketException
+
+from src.srsran_metrics import (
+    SrsRanMetricsClient,
+    SrsRanPhyMetrics,
+    merge_phy_metrics,
+    read_srsue_metrics_csv,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -112,6 +120,27 @@ class Virtual5GKpiSnapshot:
     gateway_ping_average_ms: float | None
     internet_ping_loss_pct: float | None
     internet_ping_average_ms: float | None
+    phy_metrics_available: bool
+    phy_metrics_timestamp: str | None
+    phy_ue_count: int
+    cqi: float | None
+    rank_indicator: float | None
+    dl_mcs: float | None
+    ul_mcs: float | None
+    pusch_snr_db: float | None
+    pusch_rsrp_db: float | None
+    ue_rsrp_raw: float | None
+    ue_rsrp_dbm: float | None
+    ue_sinr_db: float | None
+    dl_bitrate_bps: float | None
+    ul_bitrate_bps: float | None
+    dl_ok_packets: int | None
+    dl_nok_packets: int | None
+    ul_ok_packets: int | None
+    ul_nok_packets: int | None
+    dl_bler: float | None
+    ul_bler: float | None
+    phy_traffic_observed: bool
     warnings: tuple[str, ...]
     evidence_sources: tuple[str, ...]
     metric_provenance: dict[str, str]
@@ -234,13 +263,38 @@ class Virtual5GKpiCollector:
         runner: CommandRunner | None = None,
         prometheus_client: PrometheusClient | None = None,
         command_timeout_seconds: float = 10.0,
+        ping_count: int = 3,
+        ping_wait_seconds: int = 3,
+        collect_internet_ping: bool = True,
+        srsran_metrics_client: SrsRanMetricsClient | None = None,
+        srsran_metrics_url: str | None = None,
+        srsue_metrics_csv: str | Path | None = None,
     ) -> None:
+        if ping_count <= 0:
+            raise ValueError("ping_count must be positive")
+        if ping_wait_seconds <= 0:
+            raise ValueError("ping_wait_seconds must be positive")
         selected_url = prometheus_url or os.getenv(
             "AI5G_PROMETHEUS_URL", "http://127.0.0.1:9090"
         )
         self.runner = runner or _default_runner
         self.prometheus = prometheus_client or PrometheusClient(selected_url)
         self.command_timeout_seconds = command_timeout_seconds
+        self.ping_count = ping_count
+        self.ping_wait_seconds = ping_wait_seconds
+        self.collect_internet_ping = collect_internet_ping
+        metrics_url = srsran_metrics_url or os.getenv(
+            "AI5G_SRSRAN_METRICS_WS", "ws://127.0.0.1:8001"
+        )
+        self.srsran_metrics = srsran_metrics_client or SrsRanMetricsClient(
+            metrics_url,
+            timeout_seconds=min(3.0, command_timeout_seconds),
+        )
+        selected_metrics_csv = srsue_metrics_csv or os.getenv(
+            "AI5G_SRSUE_METRICS_CSV",
+            r"D:\5G_Lab\open5gs\srslte\ue_metrics.csv",
+        )
+        self.srsue_metrics_csv = Path(selected_metrics_csv)
 
     def _run(
         self,
@@ -352,9 +406,9 @@ class Virtual5GKpiCollector:
                 "-I",
                 interface,
                 "-c",
-                "3",
+                str(self.ping_count),
                 "-W",
-                "3",
+                str(self.ping_wait_seconds),
                 destination,
             ],
             warnings,
@@ -381,6 +435,26 @@ class Virtual5GKpiCollector:
         except json.JSONDecodeError:
             warnings.append("GNU Radio status returned invalid JSON")
             return {}
+
+    def _phy_metrics(self, warnings: list[str]) -> SrsRanPhyMetrics:
+        gnb_metrics = SrsRanPhyMetrics()
+        try:
+            gnb_metrics = self.srsran_metrics.collect()
+        except (OSError, TimeoutError, ValueError, WebSocketException) as error:
+            warnings.append(f"srsRAN gNB PHY metrics unavailable: {error}")
+
+        ue_metrics = SrsRanPhyMetrics()
+        try:
+            ue_metrics = read_srsue_metrics_csv(self.srsue_metrics_csv)
+        except (OSError, csv.Error, ValueError) as error:
+            warnings.append(f"srsUE PHY metrics unavailable: {error}")
+
+        merged = merge_phy_metrics(gnb_metrics, ue_metrics)
+        if not merged.available:
+            warnings.append(
+                "No measured CQI/MCS/SNR/BLER values were exported by srsRAN or srsUE"
+            )
+        return merged
 
     def collect(self) -> Virtual5GKpiSnapshot:
         warnings: list[str] = []
@@ -522,8 +596,11 @@ class Virtual5GKpiCollector:
                 warnings,
                 "Internet ping",
             )
-            if ue_ipv4
+            if ue_ipv4 and self.collect_internet_ping
             else PingResult(None, None)
+        )
+        phy_metrics = (
+            self._phy_metrics(warnings) if srsran_active else SrsRanPhyMetrics()
         )
 
         counts = {name: _as_count(value) for name, value in metric_values.items()}
@@ -589,6 +666,8 @@ class Virtual5GKpiCollector:
         }
         if srsran_active:
             provenance["rf_channel"] = "GNU Radio status.json injection manifest"
+            if phy_metrics.source:
+                provenance["phy_radio_metrics"] = phy_metrics.source
         return Virtual5GKpiSnapshot(
             timestamp=datetime.now().astimezone().isoformat(),
             source_system=source_system,
@@ -632,6 +711,27 @@ class Virtual5GKpiCollector:
             gateway_ping_average_ms=gateway_ping.average_ms,
             internet_ping_loss_pct=internet_ping.loss_pct,
             internet_ping_average_ms=internet_ping.average_ms,
+            phy_metrics_available=phy_metrics.available,
+            phy_metrics_timestamp=phy_metrics.timestamp,
+            phy_ue_count=phy_metrics.ue_count,
+            cqi=phy_metrics.cqi,
+            rank_indicator=phy_metrics.rank_indicator,
+            dl_mcs=phy_metrics.dl_mcs,
+            ul_mcs=phy_metrics.ul_mcs,
+            pusch_snr_db=phy_metrics.pusch_snr_db,
+            pusch_rsrp_db=phy_metrics.pusch_rsrp_db,
+            ue_rsrp_raw=phy_metrics.ue_rsrp_raw,
+            ue_rsrp_dbm=phy_metrics.ue_rsrp_dbm,
+            ue_sinr_db=phy_metrics.ue_sinr_db,
+            dl_bitrate_bps=phy_metrics.dl_bitrate_bps,
+            ul_bitrate_bps=phy_metrics.ul_bitrate_bps,
+            dl_ok_packets=phy_metrics.dl_ok_packets,
+            dl_nok_packets=phy_metrics.dl_nok_packets,
+            ul_ok_packets=phy_metrics.ul_ok_packets,
+            ul_nok_packets=phy_metrics.ul_nok_packets,
+            dl_bler=phy_metrics.dl_bler,
+            ul_bler=phy_metrics.ul_bler,
+            phy_traffic_observed=phy_metrics.traffic_observed,
             warnings=tuple(dict.fromkeys(warnings)),
             evidence_sources=tuple(provenance.values()),
             metric_provenance=provenance,
@@ -660,10 +760,23 @@ def persist_snapshot(
     if csv_target.exists() and csv_target.stat().st_size:
         with csv_target.open("r", encoding="utf-8", newline="") as handle:
             existing_header = next(csv.reader(handle), [])
-        if existing_header != list(record):
-            raise ValueError(
-                "Existing virtual 5G KPI CSV schema differs from the current collector"
-            )
+        current_header = list(record)
+        if existing_header != current_header:
+            if not existing_header or not set(existing_header).issubset(current_header):
+                raise ValueError(
+                    "Existing virtual 5G KPI CSV schema is incompatible with the "
+                    "current collector"
+                )
+            migrated = csv_target.with_suffix(f"{csv_target.suffix}.schema.tmp")
+            with (
+                csv_target.open("r", encoding="utf-8", newline="") as source,
+                migrated.open("w", encoding="utf-8", newline="") as target,
+            ):
+                reader = csv.DictReader(source)
+                writer = csv.DictWriter(target, fieldnames=current_header)
+                writer.writeheader()
+                writer.writerows(reader)
+            migrated.replace(csv_target)
 
     write_header = not csv_target.exists() or csv_target.stat().st_size == 0
     with csv_target.open("a", encoding="utf-8", newline="") as handle:
@@ -673,7 +786,7 @@ def persist_snapshot(
         writer.writerow(record)
 
     summary = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "updated_at": snapshot.timestamp,
         "csv_path": str(csv_target.resolve()),
         "latest": snapshot.model_dump(),

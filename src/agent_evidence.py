@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from src.evidence_fusion import fuse_evidence
+
 
 FAULT_LABELS = {
     "weak_coverage": "弱覆盖",
@@ -69,6 +71,7 @@ def assess_diagnostic_evidence(
     kpi_summary: dict[str, Any] | None,
     vision_summary: dict[str, Any] | None,
     knowledge_entries: list[dict[str, Any]] | None = None,
+    event_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     del knowledge_entries
     fault_counts = dict((kpi_summary or {}).get("fault_counts", {}))
@@ -86,12 +89,9 @@ def assess_diagnostic_evidence(
     model_key = str((kpi_summary or {}).get("model_key", ""))
     anomalies = int((kpi_summary or {}).get("fused_anomaly_count", 0))
     rows = max(1, int((kpi_summary or {}).get("rows", 1)))
-    anomaly_rate = anomalies / rows
     total_fault_evidence = max(1, sum(int(value) for value in fault_counts.values()))
-    dominant_share = (
-        max((int(value) for value in fault_counts.values()), default=0)
-        / total_fault_evidence
-    )
+    fusion = fuse_evidence(kpi_summary, vision_summary, event_context)
+    confidence = float(fusion["joint_evidence_strength"])
 
     supporting = []
     contradicting = []
@@ -104,6 +104,13 @@ def assess_diagnostic_evidence(
         supporting.append(
             f"Visual pipeline produced {len(vision_faults)} domain alert candidates"
         )
+    for modality, evidence in fusion["modality_evidence"].items():
+        if evidence["available"]:
+            supporting.append(
+                f"{modality} evidence strength={evidence['raw_strength']:.3f}, "
+                f"reliability={evidence['reliability']:.3f}, "
+                f"effective={evidence['effective_strength']:.3f}"
+            )
 
     ground_truth_status = "unavailable"
     if kpi_summary and kpi_summary.get("has_ground_truth_labels"):
@@ -111,47 +118,65 @@ def assess_diagnostic_evidence(
     if not kpi_summary and vision_summary:
         ground_truth_status = "not_applicable"
 
-    confidence_cap = 0.70
     if model_key == "model_a":
-        confidence_cap = 0.50
         missing.extend(["基站告警记录或人工确认", "同小区历史窗口和邻区对照"])
     elif model_key == "model_b1":
         source = (kpi_summary or {}).get("most_likely_source")
         source_status = (kpi_summary or {}).get("most_likely_source_status")
         abstentions = int((kpi_summary or {}).get("source_abstention_count", 0))
         if not source or source == "unknown" or abstentions:
-            confidence_cap = 0.45
             contradicting.append("来源分类器存在低置信度弃权，不能强制给出根因子系统")
         if source in {"radio", "network"} or source_status == "not_estimable_single_official_run":
-            confidence_cap = min(confidence_cap, 0.35)
+            confidence = min(confidence, 0.35)
             contradicting.append("该来源只有一个官方异常运行，缺少独立来源泛化证据")
         missing.extend(["对应时间段的基站告警", "独立实验运行或现场检查结果"])
     elif model_key == "model_b2":
-        confidence_cap = 0.50
         ground_truth_status = "unavailable"
         contradicting.append("发布数据没有逐窗口真实标签，模型分数不能证明干扰真实发生")
         missing.extend(["独立记录的干扰起止时间", "频谱证据或第二种射频测量"])
 
     if quality_flags and vision_faults:
-        confidence_cap = min(confidence_cap, 0.40)
         contradicting.append("图像质量告警可能降低视觉候选结论的可靠性")
+    correlation = fusion["correlation"]
+    if correlation["status"] == "mismatch":
+        contradicting.extend(correlation["reasons"])
+        missing.append("重新采集同站点、同时间窗的 KPI 与图像")
+    elif correlation["status"] == "unknown" and kpi_summary and vision_summary:
+        missing.extend(["KPI 与摄像头站点 ID", "KPI 时间窗与图像采集时间"])
+    elif correlation["status"] == "partial":
+        missing.append("补齐站点或时间字段以完成严格跨模态对齐")
+    for conflict in fusion["conflicts"]:
+        contradicting.append(
+            f"[{conflict['severity']}] {conflict['description']}"
+        )
+
     if not fault_counts or (anomalies == 0 and not vision_faults and not quality_flags):
         status = "insufficient_evidence"
-        confidence = 0.15
+        confidence = 0.0
         missing.append("当前输入未提供足够的故障证据")
     else:
         status = "provisional"
-        base_confidence = 0.30 + 0.25 * min(1.0, anomaly_rate * 2) + 0.20 * dominant_share
-        confidence = min(confidence_cap, base_confidence)
 
     ordered_faults = sorted(
         fault_counts.items(), key=lambda item: (-int(item[1]), str(item[0]))
     )[:3]
     hypotheses = []
+    kpi_effective = float(
+        fusion["modality_evidence"]["kpi"]["effective_strength"]
+    )
+    vision_effective = float(
+        fusion["modality_evidence"]["vision"]["effective_strength"]
+    )
+    vision_types = {*vision_faults, "image_quality_low"}
     for rank, (fault_type, count) in enumerate(ordered_faults, start=1):
         share = int(count) / total_fault_evidence
+        source_strength = vision_effective if fault_type in vision_types else kpi_effective
         hypothesis_confidence = max(
-            0.05, min(confidence, confidence * (0.70 + 0.30 * share) - 0.05 * (rank - 1))
+            0.01,
+            min(
+                confidence,
+                source_strength * (0.70 + 0.30 * share) - 0.04 * (rank - 1),
+            ),
         )
         hypotheses.append(
             {
@@ -166,7 +191,18 @@ def assess_diagnostic_evidence(
     return {
         "diagnostic_status": status,
         "confidence": round(float(confidence), 3),
-        "confidence_policy": "rule-based triage confidence with evidence-specific caps; not a calibrated fault probability",
+        "confidence_policy": (
+            "site/time-aware reliability-weighted evidence fusion; the legacy "
+            "confidence field is not a calibrated real-fault probability"
+        ),
+        "calibration_status": fusion["calibration_status"],
+        "joint_evidence_strength": fusion["joint_evidence_strength"],
+        "fusion_method": fusion["fusion_method"],
+        "event_context": event_context or {},
+        "correlation": fusion["correlation"],
+        "modality_evidence": fusion["modality_evidence"],
+        "conflicts": fusion["conflicts"],
+        "conflict_matrix_version": fusion["policy_version"],
         "ground_truth_status": ground_truth_status,
         "hypotheses": hypotheses,
         "supporting_evidence": _unique(supporting),

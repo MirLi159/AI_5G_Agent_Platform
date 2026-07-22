@@ -1,4 +1,6 @@
 import json
+from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
 from uuid import uuid4
@@ -24,6 +26,7 @@ class AgentState(TypedDict, total=False):
     kpi_path: str | None
     image_path: str | None
     run_yolo: bool
+    event_context: dict
     kpi_model: str | None
     kpi_summary: dict | None
     vision_summary: dict | None
@@ -39,6 +42,54 @@ def _trace(state: AgentState, tool_name: str) -> list[str]:
     return [*state.get("tool_trace", []), tool_name]
 
 
+def _isoformat(value) -> str | None:
+    if value is None:
+        return None
+    if hasattr(value, "to_pydatetime"):
+        value = value.to_pydatetime()
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    return str(value)
+
+
+def _with_kpi_context(state: AgentState, result, path: str) -> dict:
+    context = deepcopy(state.get("event_context") or {})
+    inferred: dict = {"source_id": str(path), "source_kind": "kpi_csv"}
+    for column in ["timestamp", "datetime", "time"]:
+        if column in result.columns:
+            values = result[column].dropna()
+            if not values.empty:
+                inferred["window_start"] = _isoformat(values.min())
+                inferred["window_end"] = _isoformat(values.max())
+            break
+    for column, target in [("base_station", "site_id"), ("sector", "cell_id")]:
+        if column in result.columns:
+            values = result[column].dropna().astype(str).unique()
+            if len(values) == 1:
+                inferred[target] = str(values[0])
+    if "run_id" in result.columns:
+        values = result["run_id"].dropna().astype(str).unique()
+        if len(values) == 1:
+            inferred["run_id"] = str(values[0])
+    context["kpi"] = {**inferred, **dict(context.get("kpi") or {})}
+    return context
+
+
+def _with_vision_context(state: AgentState, path: str) -> dict:
+    context = deepcopy(state.get("event_context") or {})
+    source = Path(path)
+    inferred = {
+        "source_id": str(source),
+        "source_kind": "image_file",
+    }
+    if source.exists():
+        inferred["captured_at"] = datetime.fromtimestamp(
+            source.stat().st_mtime
+        ).astimezone().isoformat()
+    context["vision"] = {**inferred, **dict(context.get("vision") or {})}
+    return context
+
+
 def select_kpi_model_node(state: AgentState) -> dict:
     selected = detect_model_from_file(state["kpi_path"])
     return {
@@ -48,9 +99,10 @@ def select_kpi_model_node(state: AgentState) -> dict:
 
 
 def _analyze_selected_model(state: AgentState, model_key: str) -> dict:
-    summary, _ = analyze_kpi_file(state["kpi_path"], model_key=model_key)
+    summary, result = analyze_kpi_file(state["kpi_path"], model_key=model_key)
     return {
         "kpi_summary": summary,
+        "event_context": _with_kpi_context(state, result, state["kpi_path"]),
         "tool_trace": _trace(state, f"analyze_{model_key}"),
     }
 
@@ -69,18 +121,21 @@ def analyze_model_b2_node(state: AgentState) -> dict:
 
 def inspect_image_node(state: AgentState) -> dict:
     image = load_image(state["image_path"])
+    event_context = _with_vision_context(state, state["image_path"])
     inspect_options = (
         {"run_yolo": state["run_yolo"]}
         if "run_yolo" in state
         else {}
     )
     summary, annotated = VISION_INSPECTOR.inspect(image, **inspect_options)
+    summary = {**summary, "source_metadata": event_context["vision"]}
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     output_path = REPORTS_DIR / f"vision-{uuid4().hex[:10]}.jpg"
     if not cv2.imwrite(str(output_path), annotated):
         raise OSError(f"Could not save annotated image: {output_path}")
     return {
         "vision_summary": summary,
+        "event_context": event_context,
         "annotated_image_path": str(output_path),
         "tool_trace": _trace(state, "inspect_image"),
     }
@@ -105,6 +160,7 @@ def assess_evidence_node(state: AgentState) -> dict:
         state.get("kpi_summary"),
         state.get("vision_summary"),
         state.get("knowledge_entries", []),
+        state.get("event_context"),
     )
     return {
         "evidence_assessment": assessment,
@@ -195,12 +251,14 @@ def run_diagnosis(
     image_path: str | Path | None = None,
     *,
     run_yolo: bool | None = None,
+    event_context: dict | None = None,
 ) -> AgentState:
     if kpi_path is None and image_path is None:
         raise ValueError("At least one KPI file or image is required")
     initial: AgentState = {
         "kpi_path": str(kpi_path) if kpi_path else None,
         "image_path": str(image_path) if image_path else None,
+        "event_context": deepcopy(event_context or {}),
         "tool_trace": [],
     }
     if run_yolo is not None:

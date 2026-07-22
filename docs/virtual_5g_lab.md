@@ -130,8 +130,23 @@ Open5GS N3 exporter 的包计数为 0，但 TUN 计数和 ping 均证明存在�
 - UE 地址为 `192.168.100.2`，UPF 网关为 `192.168.100.1`。
 - UE 到网关和公网的用户面测试均为 0% 丢包。
 - GNU Radio 容器限制为 256 MB，srsGNB/srsUE 各限制为 896 MB。
-- 本机联合验收峰值为 92.1%，未越过 93% 主动停止线；不要与模型训练并发运行。
+- 本轮正式六场景验收的外部采样峰值为 87.1%，未越过 90% 主动停止线；不要与模型训练并发运行。
 - 采集器的正常、矛盾、持久化和 Docker 停止场景均有自动测试。
+- 六场景连续运行生成 25 条 KPI、19 条有效对齐窗口，其中 1 条正常窗口用于校准、18 条进入评分；时间质检为 `ok`。
+- 当前中等强度注入的透明规则检测结果为 `TP=0、FP=0、FN=16、TN=2、Recall=0、F1=0`。这证明实验与标签链路可运行，不证明现有 KPI 已具备 RF 故障诊断能力。
+
+## 7.1 2026-07-21 最终活动验收
+
+上面的 25 条 KPI/19 个窗口是较早的中等强度历史快照；最终活动以 `campaign-final-v17-20260721` 为准，避免把两轮实验混在一起。
+
+- 16 个运行全部完成：正常基线 1 个，`weak_coverage`、`high_noise`、`narrowband_interference`、`wideband_interference`、`burst_interference` 各低/中/高 1 个。
+- 最终活动源观测 179 条，进入评估流程 61 条；用于混淆矩阵的窗口为 44 个，`TP=24, FP=0, FN=18, TN=2`。
+- Precision `1.000`、Recall `0.571`、F1 `0.727`、Accuracy `0.591`；Wilson 95% 区间分别为 `[0.862, 1.000]`、`[0.422, 0.709]`、`[0.444, 0.723]`。
+- 分场景检测率：弱覆盖 `6/9`，高噪声 `6/6`，窄带干扰 `0/9`，宽带干扰 `7/9`，突发干扰 `5/9`，正常基线 `0/2`。窄带 0/9 是当前规则检测器的已知漏检，不得解释为该故障不存在。
+- 这组指标只评价 `virtual_lab_transparent_rules_v1` 和受控虚拟注入标签，不评价模型 A/B1/B2，也不代表真实基站或运营商告警准确率；本轮每个强度只重复 1 次，样本量不足以宣称生产级性能。
+- 对齐质检：182 条全局 KPI 记录中有效时间戳 182、缺失/非法/重复/乱序均为 0，区间重叠为 0；1 个未完成区间被排除，过渡区不参与评分。
+
+最终机器可读报告为 `reports/campaigns/campaign-final-v17-20260721.json`，预测明细为 `data/processed/campaigns/campaign-final-v17-20260721_predictions.csv`。
 
 ## 8. 常见问题
 
@@ -189,14 +204,19 @@ cd D:\AI_Projects\AI_5G
 scripts\run_virtual_5g_fault_campaign.cmd `
   --start-lab `
   --scenarios normal weak_coverage high_noise narrowband_interference wideband_interference burst_interference `
-  --duration-seconds 30 `
-  --sample-interval-seconds 10 `
-  --memory-stop-percent 93
+  --severities medium `
+  --repetitions 1 `
+  --duration-seconds 10 `
+  --sample-interval-seconds 2 `
+  --transition-guard-seconds 1 `
+  --memory-stop-percent 90
 ```
 
 脚本依次完成场景确认、KPI 采集、实验清单写入、时间标签对齐、过渡区排除、
 混淆矩阵计算和 Agent 解释。默认完成后关闭整套 5G 环境；只有显式传入
 `--keep-lab-running` 才会保留容器。
+
+故障实验使用快速采样模式：网关 ICMP 为 1 包、1 秒等待，并跳过与 RF 场景无直接关系的公网 ICMP；正常单次巡检仍保留完整探针。这样可在短实验窗内形成多条 KPI，同时继续保留容器、注册、PDU 会话、TUN 计数器和网关证据。
 
 为避免评估泄漏，最早一半符合条件的 `normal` 窗口只用于建立检测基线，
 不会进入 Precision、Recall、F1 或混淆矩阵；其余正常窗口与全部故障窗口才用于评分。
@@ -209,12 +229,15 @@ scripts\run_virtual_5g_fault_campaign.cmd `
 - `data/processed/virtual_5g_kpi_labeled.csv`：时间对齐标签。
 - `data/processed/virtual_5g_kpi_predictions.csv`：透明规则检测结果。
 - `reports/virtual_5g_fault_evaluation.json`：Precision、Recall、F1 和分场景结果。
+- `reports/virtual_5g_alignment_quality.json`：时间戳、重叠区间、过渡区与有效样本质检。
 
 内存保护：
 
-- 主机达到 93% 时立即终止实验并关闭 5G 栈；参数不允许设置超过 94%。
+- 主机达到 90% 或可用内存低于 1.25 GiB 时立即终止实验，并优先关闭 WSL/Docker 释放内存；参数硬上限为 92%。
 - GNU Radio 上限 256 MB，gNB 和 UE 各 896 MB。
 - 标签和评估过程不加载 PyTorch、YOLO 或模型 B2。
+
+最终活动使用更保守的保护线：主机内存达到 88% 或可用内存低于 1.5 GiB 就停止；WSL 固定为 `1536MB/4 CPU`，Windows 页面文件已配置为 C/D 盘各初始 4GB、最大 8GB（若 Windows 尚未重启，页面文件扩容需重启后完全生效）。实验结束后应执行 `stop-srsran-gnuradio-lowmem.ps1`、`docker desktop stop` 和 `wsl --shutdown`，不要让完整 5G 栈与重型模型训练并行运行。
 
 ## 11. 与模型 A/B1/B2 的关系
 

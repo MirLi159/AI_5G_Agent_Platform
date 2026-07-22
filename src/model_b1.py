@@ -24,6 +24,10 @@ from sklearn.metrics import (
 )
 from sklearn.pipeline import Pipeline
 
+from src.probability_calibration import (
+    apply_sigmoid_calibrator,
+    load_model_b1_calibration,
+)
 from src.temporal_evaluation import apply_k_of_n, event_metrics, event_summary
 
 from src.spotlight_full_adapter import (
@@ -944,6 +948,12 @@ def score_model_b1_frame(
 def score_model_b1_file(path: str | Path) -> tuple[dict, pd.DataFrame]:
     bundle = load_model_b1()
     result = score_model_b1_frame(pd.read_csv(path, low_memory=False), bundle)
+    calibration_record = load_model_b1_calibration(accepted_only=False)
+    calibration = load_model_b1_calibration()
+    if calibration is not None:
+        result["ml_calibrated_probability"] = apply_sigmoid_calibrator(
+            result["ml_anomaly_score"].to_numpy(dtype=float), calibration
+        )
     anomalies = result["ml_is_anomaly"].eq(1)
     rate = float(anomalies.mean()) if len(result) else 0.0
     fault_counts = (
@@ -986,6 +996,25 @@ def score_model_b1_file(path: str | Path) -> tuple[dict, pd.DataFrame]:
         "source_confidence_mean": (
             float(result.loc[anomalies, "source_confidence"].mean())
             if anomalies.any()
+            else None
+        ),
+        "calibrated_anomaly_probability_mean": (
+            float(result.loc[anomalies, "ml_calibrated_probability"].mean())
+            if calibration is not None and anomalies.any()
+            else None
+        ),
+        "probability_calibration_status": (
+            calibration.get("status")
+            if calibration is not None
+            else (
+                calibration_record.get("deployment_status")
+                if calibration_record is not None
+                else "not_fitted"
+            )
+        ),
+        "probability_calibration_scope": (
+            calibration_record.get("output_semantics")
+            if calibration_record is not None
             else None
         ),
         "operational_events": operational_events,

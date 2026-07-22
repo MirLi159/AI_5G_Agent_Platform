@@ -1,0 +1,53 @@
+{
+  "evaluation": "FURG external sampled flame validation",
+  "dataset_commit": "6aff09d7baa27425f31d1df685284c26cbffe7af",
+  "dataset_license": "CC0-1.0",
+  "model_path": "D:\\AI_Projects\\AI_5G\\models\\fire_smoke_yolo11n.pt",
+  "device": "0",
+  "confidence_threshold": 0.35,
+  "iou_threshold": 0.5,
+  "sampling_policy": "deterministic 1 FPS per complete video",
+  "threshold_selection": "Frozen D-Fire deployment threshold; no FURG tuning",
+  "sampled_frames": 940,
+  "frame_level": {
+    "true_positive": 251,
+    "false_positive": 0,
+    "false_negative": 231,
+    "true_negative": 458,
+    "precision": 1.0,
+    "recall": 0.520746887966805,
+    "f1": 0.6848567530695772
+  },
+  "object_level_fire_only": {
+    "true_positive": 174,
+    "false_positive": 115,
+    "false_negative": 423,
+    "true_negative": 0,
+    "precision": 0.6020761245674741,
+    "recall": 0.2914572864321608,
+    "f1": 0.3927765237020316,
+    "ap50_101_point": 0.23481447381306997
+  },
+  "video_level": {
+    "true_positive": 15,
+    "false_positive": 0,
+    "false_negative": 2,
+    "true_negative": 6,
+    "precision": 1.0,
+    "recall": 0.8823529411764706,
+    "f1": 0.9375
+  },
+  "latency_seconds_median": 1.001001001001001,
+  "negative_video_false_alarm_frames_per_minute_mean": 0.0,
+  "inference_ms_per_frame_median": 10.614887499968972,
+  "inference_ms_per_frame_p95": 14.86929999997041,
+  "elapsed_seconds": 37.857469599999604,
+  "site_validation_status": "not_completed_public_external_data_only",
+  "scientific_boundary": "FURG is a CC0 public non-stationary flame-video external test. It tests cross-dataset flame transfer and temporal false alarms, but it is not equipment-room validation and does not evaluate smoke localization.",
+  "outputs": {
+    "audit": "D:\\AI_Projects\\AI_5G\\reports\\furg_dataset_audit.json",
+    "frame_metrics": "D:\\AI_Projects\\AI_5G\\reports\\furg_external_frame_metrics.csv",
+    "video_metrics": "D:\\AI_Projects\\AI_5G\\reports\\furg_external_video_metrics.csv",
+    "report": "D:\\AI_Projects\\AI_5G\\reports\\furg_external_validation.md"
+  }
+}

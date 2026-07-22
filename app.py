@@ -54,6 +54,10 @@ from src.model_a_validation import (
     VALIDATION_SUMMARY_PATH,
     run_model_a_validation,
 )
+from src.model_a_fusion_ablation import (
+    METRICS_PATH as FUSION_ABLATION_METRICS_PATH,
+    SUMMARY_PATH as FUSION_ABLATION_SUMMARY_PATH,
+)
 from src.model_a_review import (
     DECISION_LABELS,
     EVALUATION_QUEUE_PATH,
@@ -94,6 +98,8 @@ from src.virtual_camera_runtime import (
     virtual_camera_readiness,
 )
 from src.vision_inspector import VISION_PIPELINE_VERSION, VisionInspector, decode_image
+from src.vision_validation import REPORT_PATH as VISION_VALIDATION_REPORT_PATH
+from src.furg_external_validation import SUMMARY_PATH as FURG_VALIDATION_SUMMARY_PATH
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -248,7 +254,7 @@ def render_report(state: dict) -> None:
     columns = st.columns(5)
     columns[0].metric("综合风险分", f"{report.risk_score:.1f}")
     columns[1].metric("风险等级", RISK_LABELS[report.risk_level])
-    columns[2].metric("诊断置信度", f"{report.confidence:.0%}")
+    columns[2].metric("联合证据强度", f"{report.joint_evidence_strength:.0%}")
     columns[3].metric("模型异常", kpi.get("fused_anomaly_count", 0))
     columns[4].metric("视觉目标", vision.get("detection_count", 0))
     st.write(report.summary)
@@ -274,12 +280,45 @@ def render_report(state: dict) -> None:
             for item in report.evidence:
                 st.write(f"- {item}")
 
-    evidence_tab, hypothesis_tab, checks_tab, actions_tab, source_tab = st.tabs(
-        ["诊断证据", "候选与边界", "建议检查", "处理建议", "证据来源"]
+    evidence_tab, fusion_tab, hypothesis_tab, checks_tab, actions_tab, source_tab = st.tabs(
+        ["诊断证据", "融合审计", "候选与边界", "建议检查", "处理建议", "证据来源"]
     )
     with evidence_tab:
         for item in report.evidence:
             st.write(f"- {item}")
+    with fusion_tab:
+        fusion_columns = st.columns(3)
+        fusion_columns[0].metric(
+            "关联状态", report.correlation.get("status", "无数据")
+        )
+        fusion_columns[1].metric("融合策略", report.fusion_method)
+        fusion_columns[2].metric("冲突规则", len(report.conflicts))
+        if report.modality_evidence:
+            rows = []
+            for modality, item in report.modality_evidence.items():
+                rows.append(
+                    {
+                        "模态": modality,
+                        "原始强度": item.get("raw_strength", 0.0),
+                        "可靠性": item.get("reliability", 0.0),
+                        "有效强度": item.get("effective_strength", 0.0),
+                        "校准状态": item.get("calibration_status", "无数据"),
+                    }
+                )
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        for item in report.conflicts:
+            st.warning(
+                f"[{item.get('severity', 'unknown')}] "
+                f"{item.get('description', item.get('id', ''))}"
+            )
+        with st.expander("事件关联记录"):
+            st.json(
+                {
+                    "event_context": report.event_context,
+                    "correlation": report.correlation,
+                    "conflict_matrix_version": report.conflict_matrix_version,
+                }
+            )
     with hypothesis_tab:
         if report.hypotheses:
             st.dataframe(
@@ -356,6 +395,24 @@ def load_model_a_benchmark_data() -> tuple[
     daily = pd.read_csv(BENCHMARK_DAILY_PATH)
     history = pd.read_csv(BENCHMARK_HISTORY_PATH)
     return summary, metrics, overlap, daily, history
+
+
+@st.cache_data
+def load_model_a_fusion_ablation_data() -> tuple[dict, pd.DataFrame]:
+    summary = json.loads(FUSION_ABLATION_SUMMARY_PATH.read_text(encoding="utf-8"))
+    metrics = pd.read_csv(FUSION_ABLATION_METRICS_PATH)
+    return summary, metrics
+
+
+@st.cache_data
+def load_vision_validation_data() -> tuple[dict, dict | None]:
+    readiness = json.loads(VISION_VALIDATION_REPORT_PATH.read_text(encoding="utf-8"))
+    furg = (
+        json.loads(FURG_VALIDATION_SUMMARY_PATH.read_text(encoding="utf-8"))
+        if FURG_VALIDATION_SUMMARY_PATH.exists()
+        else None
+    )
+    return readiness, furg
 
 
 @st.cache_data
@@ -492,6 +549,32 @@ with diagnosis_tab:
             key="diag_image_upload",
         )
 
+    with st.expander("事件关联信息", expanded=False):
+        metadata_columns = st.columns(2)
+        kpi_site_id = metadata_columns[0].text_input(
+            "KPI 站点 ID", key="diag_kpi_site_id"
+        )
+        camera_site_id = metadata_columns[1].text_input(
+            "摄像头站点 ID", key="diag_camera_site_id"
+        )
+        kpi_window_start = metadata_columns[0].text_input(
+            "KPI 窗口开始时间", key="diag_kpi_window_start"
+        )
+        kpi_window_end = metadata_columns[0].text_input(
+            "KPI 窗口结束时间", key="diag_kpi_window_end"
+        )
+        image_captured_at = metadata_columns[1].text_input(
+            "图像采集时间", key="diag_image_captured_at"
+        )
+        max_time_gap = metadata_columns[1].number_input(
+            "允许时间误差（秒）",
+            min_value=0,
+            max_value=3600,
+            value=300,
+            step=30,
+            key="diag_max_time_gap",
+        )
+
     if st.button("运行综合诊断", type="primary", width="stretch"):
         if kpi_mode == "真实数据样例" and sample_name:
             kpi_path = selected_sample(sample_name)
@@ -510,8 +593,28 @@ with diagnosis_tab:
         else:
             with st.spinner("正在运行多模态诊断 Agent..."):
                 try:
+                    event_context = {
+                        "kpi": {
+                            key: value
+                            for key, value in {
+                                "site_id": kpi_site_id,
+                                "window_start": kpi_window_start,
+                                "window_end": kpi_window_end,
+                            }.items()
+                            if value
+                        },
+                        "vision": {
+                            key: value
+                            for key, value in {
+                                "site_id": camera_site_id,
+                                "captured_at": image_captured_at,
+                            }.items()
+                            if value
+                        },
+                        "max_time_gap_seconds": float(max_time_gap),
+                    }
                     st.session_state["diagnosis_state"] = run_diagnosis(
-                        kpi_path, image_path
+                        kpi_path, image_path, event_context=event_context
                     )
                 except Exception as error:
                     st.error(f"诊断失败：{error}")
@@ -910,6 +1013,73 @@ with monitor_tab:
                             "Autoencoder 的测试-训练变化和每日波动最小，说明本次实验中"
                             "行为更稳定；这不代表它更准确。"
                         )
+
+                        if (
+                            FUSION_ABLATION_SUMMARY_PATH.exists()
+                            and FUSION_ABLATION_METRICS_PATH.exists()
+                        ):
+                            st.divider()
+                            st.subheader("三模型完整融合消融")
+                            fusion_summary, fusion_metrics = (
+                                load_model_a_fusion_ablation_data()
+                            )
+                            selected = fusion_summary["selected_operating_views"]
+                            fusion_cards = st.columns(4)
+                            fusion_cards[0].metric(
+                                "实验方法",
+                                fusion_summary["method_count"],
+                            )
+                            fusion_cards[1].metric(
+                                "任一模型候选",
+                                f"{int(fusion_metrics.loc[fusion_metrics['method_key'].eq('vote_any_1_of_3'), 'anomalies'].iloc[0]):,}",
+                            )
+                            fusion_cards[2].metric(
+                                "2/3 共识候选",
+                                f"{selected['consensus_review_queue']['candidates']:,}",
+                            )
+                            fusion_cards[3].metric(
+                                "三模型一致候选",
+                                f"{selected['strict_consensus_queue']['candidates']:,}",
+                            )
+                            fusion_view = fusion_metrics[
+                                [
+                                    "method_key",
+                                    "family",
+                                    "anomalies",
+                                    "anomaly_rate",
+                                    "test_minus_train_rate",
+                                    "daily_rate_std",
+                                    "candidate_reduction_vs_any",
+                                    "two_plus_support_rate",
+                                ]
+                            ].copy()
+                            fusion_view.columns = [
+                                "方法",
+                                "方法族",
+                                "候选数",
+                                "候选率",
+                                "测试-训练漂移",
+                                "日波动",
+                                "相对任一模型减量",
+                                "至少两模型支持率",
+                            ]
+                            st.dataframe(
+                                fusion_view.style.format(
+                                    {
+                                        "候选率": "{:.2%}",
+                                        "测试-训练漂移": "{:+.2%}",
+                                        "日波动": "{:.2%}",
+                                        "相对任一模型减量": "{:.2%}",
+                                        "至少两模型支持率": "{:.2%}",
+                                    }
+                                ),
+                                width="stretch",
+                                hide_index=True,
+                            )
+                            st.caption(
+                                "融合阈值只使用时间靠前的训练段确定。商用 KPI 无故障真值，"
+                                "因此该消融用于选择复核队列规模与稳定性，不报告或暗示 Accuracy/F1。"
+                            )
 
                     with overlap_tab:
                         overlap_view = overlap.copy()
@@ -2182,6 +2352,41 @@ with b2_tab:
             st.error(f"模型 B2 验证数据加载失败：{error}")
 
 with vision_tab:
+    if VISION_VALIDATION_REPORT_PATH.exists():
+        with st.expander("公开数据、外部验证与现场边界", expanded=False):
+            readiness, furg_validation = load_vision_validation_data()
+            readiness_cards = st.columns(3)
+            readiness_cards[0].metric("登记来源", readiness["source_count"])
+            readiness_cards[1].metric("本地可用", readiness["ready_count"])
+            readiness_cards[2].metric(
+                "受阻或隔离", readiness["blocked_or_quarantined_count"]
+            )
+            source_view = pd.DataFrame(readiness["sources"])[
+                ["title", "role", "license_status", "readiness", "scientific_limit"]
+            ].copy()
+            source_view.columns = ["数据源", "用途", "许可状态", "准备状态", "科学边界"]
+            st.dataframe(source_view, width="stretch", hide_index=True)
+            if furg_validation:
+                furg_cards = st.columns(4)
+                furg_cards[0].metric(
+                    "FURG 帧级 F1", f"{furg_validation['frame_level']['f1']:.3f}"
+                )
+                furg_cards[1].metric(
+                    "FURG 火焰框 AP50",
+                    f"{furg_validation['object_level_fire_only']['ap50_101_point']:.3f}",
+                )
+                furg_cards[2].metric(
+                    "FURG 视频级 F1", f"{furg_validation['video_level']['f1']:.3f}"
+                )
+                furg_cards[3].metric(
+                    "负视频误报/分钟",
+                    f"{furg_validation['negative_video_false_alarm_frames_per_minute_mean']:.2f}",
+                )
+                st.caption(furg_validation["scientific_boundary"])
+            st.warning(
+                "公开或仿真数据只能支撑工程原型。没有目标机房、摄像头独立的现场数据时，"
+                "页面不会将视觉结果标记为现场性能。"
+            )
     vision_input, vision_settings = st.columns(2)
     with vision_input:
         use_vision_sample = st.toggle(
@@ -2265,11 +2470,19 @@ with vision_tab:
             else:
                 st.success("未发现影响检测的图像质量问题。")
 
+            dynamic_range = quality.get("dynamic_range", [None, None])
+            if isinstance(dynamic_range, (list, tuple)) and len(dynamic_range) >= 2:
+                dynamic_range_rows = [
+                    {"指标": "动态范围下限", "数值": dynamic_range[0]},
+                    {"指标": "动态范围上限", "数值": dynamic_range[1]},
+                ]
+            else:
+                dynamic_range_rows = [{"指标": "动态范围", "数值": dynamic_range}]
             quality_metrics = pd.DataFrame(
                 [
                     {"指标": "亮度均值", "数值": quality["brightness"]},
                     {"指标": "对比度", "数值": quality["contrast"]},
-                    {"指标": "动态范围", "数值": quality["dynamic_range"]},
+                    *dynamic_range_rows,
                     {"指标": "拉普拉斯清晰度", "数值": quality["blur_score"]},
                     {"指标": "边缘密度", "数值": quality["edge_density"]},
                     {"指标": "信息熵", "数值": quality["entropy"]},
@@ -2586,11 +2799,16 @@ with integration_tab:
     virtual_experiments = virtual_5g_experiment_status()
     active_experiment = virtual_experiments.get("active") or {}
     virtual_evaluation = virtual_experiments.get("evaluation") or {}
+    alignment_quality = virtual_experiments.get("alignment_quality") or {}
     evaluation_metrics = virtual_evaluation.get("metrics", {})
+    campaign_summary = virtual_evaluation.get("campaign_summary", {})
+    evaluated_experiment_count = campaign_summary.get("experiment_count")
+    if evaluated_experiment_count is None:
+        evaluated_experiment_count = virtual_experiments.get("completed_count", 0)
     evaluation_columns = st.columns(5)
     evaluation_columns[0].metric(
-        "已完成实验",
-        virtual_experiments.get("completed_count", 0),
+        "当前活动实验",
+        evaluated_experiment_count,
     )
     evaluation_columns[1].metric(
         "当前场景",
@@ -2610,8 +2828,13 @@ with integration_tab:
     )
     evaluation_columns[4].metric(
         "内存停止线",
-        f"{virtual_experiments.get('memory_stop_threshold_percent', 93):.0f}%",
+        f"{virtual_experiments.get('memory_stop_threshold_percent', 88):.0f}%",
     )
+    historical_count = virtual_experiments.get("completed_count", 0)
+    if historical_count != evaluated_experiment_count:
+        st.caption(
+            f"当前报告活动包含 {evaluated_experiment_count} 个实验；历史清单累计 {historical_count} 个完成记录。"
+        )
 
     scenario_rows = []
     for scenario, spec in virtual_experiments.get("supported_scenarios", {}).items():
@@ -2623,13 +2846,34 @@ with integration_tab:
                 "默认参数": json.dumps(
                     spec.get("defaults", {}), ensure_ascii=False, sort_keys=True
                 ),
+                "强度级别": " / ".join(spec.get("severity_profiles", {}).keys()),
             }
         )
     if scenario_rows:
         st.dataframe(pd.DataFrame(scenario_rows), width="stretch", hide_index=True)
 
+    if alignment_quality:
+        alignment_status = alignment_quality.get("quality_status", "unknown")
+        alignment_message = (
+            f"时间对齐质检：{alignment_status}；"
+            f"有效 {alignment_quality.get('eligible_rows', 0)} 行，"
+            f"过渡区排除 {alignment_quality.get('transition_guard_excluded_rows', 0)} 行，"
+            f"歧义区间排除 {alignment_quality.get('ambiguous_interval_rows', 0)} 行。"
+        )
+        if alignment_status == "error":
+            st.error(alignment_message)
+        elif alignment_status == "warning":
+            st.warning(alignment_message)
+        else:
+            st.success(alignment_message)
+        with st.expander("时间戳与标签对齐质检"):
+            st.json(alignment_quality)
+
     if virtual_evaluation:
         confusion = virtual_evaluation.get("confusion_matrix", {})
+        confidence_intervals = virtual_evaluation.get(
+            "metric_confidence_intervals_95", {}
+        )
         agent_interpretation = virtual_evaluation.get("agent_interpretation", {})
         result_rows = [
             {
@@ -2639,9 +2883,27 @@ with integration_tab:
             {"指标": "Recall", "数值": evaluation_metrics.get("recall")},
             {"指标": "F1", "数值": evaluation_metrics.get("f1")},
             {"指标": "Accuracy", "数值": evaluation_metrics.get("accuracy")},
+            {
+                "指标": "Precision 95% CI",
+                "数值": confidence_intervals.get("precision_wilson"),
+            },
+            {
+                "指标": "Recall 95% CI",
+                "数值": confidence_intervals.get("recall_wilson"),
+            },
             {"指标": "TP / FP", "数值": f"{confusion.get('tp', 0)} / {confusion.get('fp', 0)}"},
             {"指标": "FN / TN", "数值": f"{confusion.get('fn', 0)} / {confusion.get('tn', 0)}"},
         ]
+        for row in result_rows:
+            value = row["数值"]
+            if isinstance(value, (list, tuple)):
+                row["数值"] = " - ".join(f"{float(item):.4f}" for item in value)
+            elif isinstance(value, (int, float)):
+                row["数值"] = f"{float(value):.4f}"
+            elif value is None:
+                row["数值"] = "NA"
+            else:
+                row["数值"] = str(value)
         st.dataframe(pd.DataFrame(result_rows), width="stretch", hide_index=True)
         if agent_interpretation:
             st.info(agent_interpretation.get("conclusion", ""))
@@ -2660,8 +2922,35 @@ with integration_tab:
                             "有效窗口": value.get("samples", 0),
                             "检出窗口": value.get("predicted_anomalies", 0),
                             "检出率": value.get("detection_rate"),
+                            "实验次数": value.get("experiment_runs", 0),
+                            "运行均值": value.get("run_detection_rate_mean"),
+                            "运行标准差": value.get("run_detection_rate_stdev"),
+                            "检出率 95% CI": value.get(
+                                "pooled_detection_rate_wilson_95"
+                            ),
                         }
                         for scenario, value in per_scenario.items()
+                    ]
+                ),
+                width="stretch",
+                hide_index=True,
+            )
+        per_severity = virtual_evaluation.get("per_severity", {})
+        if per_severity:
+            st.markdown("#### 分强度结果")
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "场景": value.get("label_zh", key),
+                            "强度": value.get("severity"),
+                            "有效窗口": value.get("samples", 0),
+                            "实验次数": value.get("experiment_runs", 0),
+                            "检出率": value.get("detection_rate"),
+                            "运行均值": value.get("run_detection_rate_mean"),
+                            "运行标准差": value.get("run_detection_rate_stdev"),
+                        }
+                        for key, value in per_severity.items()
                     ]
                 ),
                 width="stretch",

@@ -1,0 +1,60 @@
+{
+  "version": "1.0",
+  "alignment": {
+    "max_time_gap_seconds": 300,
+    "naive_timezone_offset": "+08:00"
+  },
+  "kpi_reliability": {
+    "model_a": 0.45,
+    "model_b1": 0.45,
+    "model_b2": 0.45,
+    "unknown": 0.35
+  },
+  "vision_reliability": {
+    "specialized_fire_smoke": 0.55,
+    "generic_coco": 0.30,
+    "disabled": 0.50,
+    "unknown": 0.35
+  },
+  "reliability_basis": {
+    "semantics": "Conservative evidence-trust coefficients for triage; not probabilities and not learned fusion weights.",
+    "model_a": "Commercial-network data are real and large, but confirmed fault labels are unavailable.",
+    "model_b1": "Run-disjoint SpotLight labels exist, but frozen-test F1 is limited and the probability calibrator failed the run-balanced deployment gate.",
+    "model_b2": "Official pretrained SHIELD inference is available, but released fused rows have no row-level ground truth.",
+    "specialized_fire_smoke": "D-Fire internal and FURG public external validation are complete; target equipment-room validation is not.",
+    "generic_coco": "Generic objects are not equipment-room fault classes.",
+    "disabled": "OpenCV quality and obstruction evidence remains usable without YOLO domain detection."
+  },
+  "conflict_rules": [
+    {
+      "id": "site_mismatch",
+      "severity": "blocking",
+      "penalty": 1.0,
+      "description": "KPI 与摄像头不属于同一站点，禁止跨模态互证。"
+    },
+    {
+      "id": "time_mismatch",
+      "severity": "blocking",
+      "penalty": 1.0,
+      "description": "视觉时间不在 KPI 窗口及允许误差内，禁止跨模态互证。"
+    },
+    {
+      "id": "vision_quality_with_alert",
+      "severity": "major",
+      "penalty": 0.25,
+      "description": "低质量图像与视觉告警同时出现，视觉证据需要降权。"
+    },
+    {
+      "id": "kpi_data_quality_with_fault",
+      "severity": "major",
+      "penalty": 0.20,
+      "description": "KPI 数据质量候选与业务故障候选同时出现，KPI 证据需要降权。"
+    },
+    {
+      "id": "cross_domain_cooccurrence_noncausal",
+      "severity": "advisory",
+      "penalty": 0.0,
+      "description": "网络 KPI 异常与烟火告警同时出现只表示共现，不能互相证明因果。"
+    }
+  ]
+}

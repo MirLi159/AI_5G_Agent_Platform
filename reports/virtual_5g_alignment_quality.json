@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-07-21T01:08:21.168708+08:00",
+  "quality_status": "ok",
+  "source_kpi_rows": 182,
+  "valid_timestamp_rows": 182,
+  "missing_timestamp_rows": 0,
+  "invalid_timestamp_rows": 0,
+  "duplicate_timestamp_rows": 0,
+  "source_order_regressions": 0,
+  "completed_experiment_intervals": 45,
+  "excluded_incomplete_experiments": 1,
+  "invalid_experiment_intervals": 0,
+  "overlapping_interval_pairs": 0,
+  "ambiguous_interval_rows": 0,
+  "outside_experiment_rows": 3,
+  "transition_guard_excluded_rows": 45,
+  "eligible_rows": 134,
+  "eligible_rows_per_scenario": {
+    "normal": 26,
+    "weak_coverage": 33,
+    "high_noise": 27,
+    "narrowband_interference": 19,
+    "wideband_interference": 14,
+    "burst_interference": 15
+  },
+  "transition_guard_seconds": 2.0,
+  "sampling_gap_seconds": {
+    "median": 3.570451,
+    "p95": 156.869588,
+    "max": 84614.109216
+  },
+  "warnings": [],
+  "scientific_boundary": "Only completed, non-overlapping controlled experiment intervals may create labels."
+}

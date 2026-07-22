@@ -1,0 +1,190 @@
+{
+  "registry_version": "1.0",
+  "policy": {
+    "split_unit": "video_or_physical_scene",
+    "forbid_random_frame_split": true,
+    "field_claim_requires_target_site_data": true,
+    "synthetic_results_must_be_reported_separately": true
+  },
+  "source_count": 7,
+  "ready_count": 2,
+  "blocked_or_quarantined_count": 3,
+  "sources": [
+    {
+      "id": "d_fire",
+      "title": "D-Fire",
+      "role": "training_and_internal_test_baseline",
+      "media_type": "image",
+      "official_url": "https://github.com/gaia-solutions-on-demand/DFireDataset",
+      "license": "CC0-1.0",
+      "license_status": "verified_open",
+      "usage_status": "approved",
+      "local_path": "D:/Codex/work/fire_smoke_ai5g_clean",
+      "annotation": "YOLO fire/smoke bounding boxes",
+      "scientific_limit": "Public-domain scenes are not target equipment-room validation.",
+      "local_exists": true,
+      "readiness": "ready",
+      "inventory": {
+        "files": 43059,
+        "media_files": 21527,
+        "annotation_files": 21527
+      }
+    },
+    {
+      "id": "indoor_fire_smoke_zenodo",
+      "title": "Indoor Fire Smoke Dataset",
+      "role": "external_indoor_image_validation",
+      "media_type": "image",
+      "official_url": "https://zenodo.org/records/15826133",
+      "license": "not_explicit_on_public_record_page",
+      "license_status": "manual_terms_review_required",
+      "usage_status": "manual_access_only",
+      "local_path": "D:/Codex/work/indoor_fire_smoke_zenodo",
+      "archive_md5": "086fbc3b874139276097f4057bc45a3c",
+      "annotation": "5,000 indoor images with fire/smoke bounding boxes",
+      "scientific_limit": "Must remain external to D-Fire tuning and requires cross-split hash audit.",
+      "local_exists": false,
+      "readiness": "blocked_manual_terms",
+      "inventory": {
+        "files": 0,
+        "media_files": 0,
+        "annotation_files": 0
+      }
+    },
+    {
+      "id": "furg_fire_video",
+      "title": "FURG Fire Dataset",
+      "role": "external_temporal_fire_validation",
+      "media_type": "video",
+      "official_url": "https://github.com/steffensbola/furg-fire-dataset",
+      "download_method": "git_clone",
+      "download_url": "https://github.com/steffensbola/furg-fire-dataset.git",
+      "license": "CC0-1.0",
+      "license_status": "verified_open",
+      "usage_status": "approved",
+      "local_path": "D:/Codex/work/furg-fire-dataset",
+      "annotation": "video-level XML rectangles",
+      "scientific_limit": "Legacy non-stationary videos are useful for temporal testing, not equipment-room claims.",
+      "local_exists": true,
+      "readiness": "ready",
+      "inventory": {
+        "files": 78,
+        "media_files": 24,
+        "annotation_files": 23
+      }
+    },
+    {
+      "id": "mivia_smoke_video",
+      "title": "MIVIA Smoke Detection Dataset",
+      "role": "external_temporal_smoke_and_hard_negative_validation",
+      "media_type": "video",
+      "official_url": "https://mivia.unisa.it/datasets/video-analysis-datasets/smoke-detection-dataset/",
+      "license": "access_terms_not_explicit_on_dataset_page",
+      "license_status": "manual_terms_review_required",
+      "usage_status": "manual_access_only",
+      "local_path": "D:/Codex/work/mivia_smoke_detection",
+      "annotation": "149 videos, more than 35 hours; smoke, clouds, sunset and reflections",
+      "scientific_limit": "Do not download, train, or redistribute until the owner terms are accepted and recorded.",
+      "local_exists": false,
+      "readiness": "blocked_manual_terms",
+      "inventory": {
+        "files": 0,
+        "media_files": 0,
+        "annotation_files": 0
+      }
+    },
+    {
+      "id": "fasdd",
+      "title": "FASDD",
+      "role": "optional_scale_training_or_external_validation",
+      "media_type": "image",
+      "official_url": "https://github.com/openrsgis/FASDD",
+      "license": "not_found_in_official_repository",
+      "license_status": "license_review_required",
+      "usage_status": "quarantine",
+      "local_path": "D:/Codex/work/FASDD",
+      "annotation": "100,000-level flame and smoke dataset",
+      "scientific_limit": "The repository says open-access but no explicit license was verified; keep quarantined.",
+      "local_exists": false,
+      "readiness": "quarantined_license_review",
+      "inventory": {
+        "files": 0,
+        "media_files": 0,
+        "annotation_files": 0
+      }
+    },
+    {
+      "id": "nist_fds_smokeview",
+      "title": "NIST Fire Dynamics Simulator and Smokeview",
+      "role": "safe_synthetic_scenario_generation",
+      "media_type": "simulation",
+      "official_url": "https://pages.nist.gov/fds-smv/",
+      "license": "US-government public domain",
+      "license_status": "verified_open",
+      "usage_status": "approved_simulation",
+      "local_path": "D:/Codex/tools/FDS",
+      "annotation": "physics-based smoke and heat transport plus rendered views",
+      "scientific_limit": "Synthetic renders must be reported separately and cannot replace real-video validation.",
+      "local_exists": false,
+      "readiness": "approved_not_installed",
+      "inventory": {
+        "files": 0,
+        "media_files": 0,
+        "annotation_files": 0
+      }
+    },
+    {
+      "id": "nist_fire_archive",
+      "title": "NIST Fire on the Web Archive",
+      "role": "reference_and_selected_external_clips",
+      "media_type": "video_and_experiment_reference",
+      "official_url": "https://www.nist.gov/el/fire/resources/fire-web-archive",
+      "license": "item_specific_review_required",
+      "license_status": "per_item_review_required",
+      "usage_status": "reference_only",
+      "local_path": "D:/Codex/work/nist_fire_reference",
+      "annotation": "NIST fire research videos, data and publications",
+      "scientific_limit": "Verify the rights and provenance of each selected item before redistribution.",
+      "local_exists": false,
+      "readiness": "reference_registered",
+      "inventory": {
+        "files": 0,
+        "media_files": 0,
+        "annotation_files": 0
+      }
+    }
+  ],
+  "safe_drills": [
+    {
+      "id": "camera_obstruction",
+      "target": "camera_obstruction",
+      "allowed": true,
+      "method": "Place a removable opaque card in front of the camera without touching the lens."
+    },
+    {
+      "id": "lighting_and_reflection",
+      "target": "hard_negative",
+      "allowed": true,
+      "method": "Record daylight, low light, backlight and reflected light without modifying energized equipment."
+    },
+    {
+      "id": "water_vapor_hard_negative",
+      "target": "smoke_false_positive",
+      "allowed": true,
+      "method": "Use prerecorded vapor video or a humidifier only in a dry, isolated area away from powered devices and alarms."
+    },
+    {
+      "id": "fds_synthetic_smoke_fire",
+      "target": "fire_or_smoke",
+      "allowed": true,
+      "method": "Render labelled smoke/fire scenes with NIST FDS and Smokeview; mark every sample as synthetic."
+    },
+    {
+      "id": "open_flame_or_fault_injection",
+      "target": "fire_or_smoke",
+      "allowed": false,
+      "method": "Never create open flame, electrical faults, overheating, water leaks or smoke near equipment for this project."
+    }
+  ],
+  "scientific_boundary": "Public and synthetic data can validate an engineering prototype. Only target-site, camera-disjoint data can support an equipment-room performance claim."
+}

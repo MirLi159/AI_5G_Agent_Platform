@@ -1,0 +1,38 @@
+{
+  "analysis": "Model A complete unsupervised fusion ablation",
+  "source_file": "D:\\AI_Projects\\AI_5G\\reports\\model_a_benchmark_scores.csv.gz",
+  "rows": 2213361,
+  "training_rows": 1528872,
+  "method_count": 16,
+  "families": {
+    "pair_vote_fusion": 6,
+    "percentile_score_fusion": 4,
+    "single_model_baseline": 3,
+    "three_model_vote_fusion": 3
+  },
+  "threshold_scope": "score-fusion thresholds use only chronological train rows at the 98th percentile",
+  "has_ground_truth_labels": false,
+  "selected_operating_views": {
+    "balanced_score_view": {
+      "method": "score_mean_if_rz_ae",
+      "candidates": 53275,
+      "test_minus_train_rate": 0.01889306105784771
+    },
+    "consensus_review_queue": {
+      "method": "vote_majority_2_of_3",
+      "candidates": 53146,
+      "candidate_reduction_vs_any": 0.4111311786018992
+    },
+    "strict_consensus_queue": {
+      "method": "vote_unanimous_3_of_3",
+      "candidates": 15626
+    }
+  },
+  "elapsed_seconds": 10.518034699999589,
+  "scientific_boundary": "No confirmed fault labels are available. This ablation compares candidate volume, temporal drift, stability, consensus and compute cost; it cannot identify the most accurate fusion rule or report Precision/Recall/F1.",
+  "outputs": {
+    "metrics": "D:\\AI_Projects\\AI_5G\\reports\\model_a_fusion_ablation_metrics.csv",
+    "daily": "D:\\AI_Projects\\AI_5G\\reports\\model_a_fusion_ablation_daily.csv",
+    "report": "D:\\AI_Projects\\AI_5G\\reports\\model_a_fusion_ablation.md"
+  }
+}

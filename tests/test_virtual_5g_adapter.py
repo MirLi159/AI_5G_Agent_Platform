@@ -13,6 +13,7 @@ from src.virtual_5g_adapter import (
     Virtual5GKpiCollector,
     persist_snapshot,
 )
+from src.srsran_metrics import SrsRanPhyMetrics
 
 
 class FakePrometheus:
@@ -165,7 +166,7 @@ def test_persist_snapshot_appends_csv_and_writes_latest_json(
 
     assert len(rows) == 2
     assert json.loads(rows[0]["warnings"]) == []
-    assert summary["schema_version"] == "1.0"
+    assert summary["schema_version"] == "1.1"
     assert summary["latest"]["ue_ipv4"] == "192.168.100.2"
 
 
@@ -196,6 +197,20 @@ def test_collector_supports_low_memory_srsran_gnuradio_profile() -> None:
 
         def healthy_target_jobs(self) -> set[str]:
             raise AssertionError("Prometheus health must not be queried")
+
+    class FakePhyClient:
+        def collect(self) -> SrsRanPhyMetrics:
+            return SrsRanPhyMetrics(
+                timestamp="123.5",
+                ue_count=1,
+                cqi=12,
+                dl_mcs=18,
+                ul_mcs=15,
+                pusch_snr_db=14.5,
+                dl_bler=0.01,
+                ul_bler=0.02,
+                source="test gNB metrics",
+            )
 
     def srs_runner(
         args: Sequence[str], timeout_seconds: float
@@ -240,6 +255,8 @@ def test_collector_supports_low_memory_srsran_gnuradio_profile() -> None:
     snapshot = Virtual5GKpiCollector(
         runner=srs_runner,
         prometheus_client=PrometheusMustNotBeCalled(),
+        srsran_metrics_client=FakePhyClient(),
+        srsue_metrics_csv="missing-test-ue-metrics.csv",
     ).collect()
 
     assert snapshot.source_system == "Open5GS + srsRAN + GNU Radio"
@@ -250,4 +267,58 @@ def test_collector_supports_low_memory_srsran_gnuradio_profile() -> None:
     assert snapshot.gnb_log_connected is True
     assert snapshot.ue_log_registered is True
     assert snapshot.ue_log_pdu_session is True
+    assert snapshot.phy_metrics_available is True
+    assert snapshot.cqi == 12
+    assert snapshot.dl_bler == 0.01
     assert any("intentionally disabled" in item for item in snapshot.warnings)
+
+
+def test_persist_snapshot_migrates_additive_csv_schema(tmp_path: Path) -> None:
+    collector = Virtual5GKpiCollector(
+        runner=healthy_runner,
+        prometheus_client=FakePrometheus(
+            overrides={"n3_in_packet_count": 12.0, "n3_out_packet_count": 18.0}
+        ),
+    )
+    snapshot = collector.collect()
+    full_record = snapshot.model_dump()
+    old_fields = [field for field in full_record if field not in {"cqi", "dl_bler"}]
+    csv_path = tmp_path / "legacy.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=old_fields)
+        writer.writeheader()
+        writer.writerow({field: full_record[field] for field in old_fields})
+
+    persist_snapshot(snapshot, csv_path=csv_path, summary_path=tmp_path / "latest.json")
+
+    with csv_path.open("r", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 2
+    assert rows[0]["cqi"] == ""
+    assert rows[1]["phy_metrics_available"] == "False"
+
+
+def test_collector_supports_fast_campaign_ping_mode() -> None:
+    commands: list[list[str]] = []
+
+    def recording_runner(
+        args: Sequence[str], timeout_seconds: float
+    ) -> subprocess.CompletedProcess[str]:
+        commands.append(list(args))
+        return healthy_runner(args, timeout_seconds)
+
+    snapshot = Virtual5GKpiCollector(
+        runner=recording_runner,
+        prometheus_client=FakePrometheus(
+            overrides={"n3_in_packet_count": 12.0, "n3_out_packet_count": 18.0}
+        ),
+        ping_count=1,
+        ping_wait_seconds=1,
+        collect_internet_ping=False,
+    ).collect()
+
+    ping_commands = [command for command in commands if "ping" in command]
+    assert len(ping_commands) == 1
+    assert ping_commands[0][-5:] == ["-c", "1", "-W", "1", "192.168.100.1"]
+    assert snapshot.gateway_ping_loss_pct == 0
+    assert snapshot.internet_ping_loss_pct is None

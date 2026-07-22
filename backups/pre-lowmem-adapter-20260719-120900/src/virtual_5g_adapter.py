@@ -1,0 +1,544 @@
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+import subprocess
+from dataclasses import asdict, dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Callable, Sequence
+
+import requests
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "virtual_5g_kpi.csv"
+SUMMARY_PATH = PROJECT_ROOT / "reports" / "virtual_5g_kpi_summary.json"
+
+CORE_CONTAINERS = (
+    "mongo",
+    "nrf",
+    "scp",
+    "udr",
+    "ausf",
+    "udm",
+    "pcf",
+    "bsf",
+    "nssf",
+    "amf",
+    "smf",
+    "upf",
+    "webui",
+    "metrics",
+    "grafana",
+)
+ACCESS_CONTAINERS = ("nr_gnb", "nr_ue")
+EXPECTED_CONTAINERS = CORE_CONTAINERS + ACCESS_CONTAINERS
+REQUIRED_PROMETHEUS_JOBS = ("amf", "smf", "pcf", "upf")
+
+PROMETHEUS_QUERIES = {
+    "gnb_count": 'sum(gnb{job="amf"})',
+    "ran_ue_count": 'sum(ran_ue{job="amf"})',
+    "amf_session_count": 'sum(amf_session{job="amf"})',
+    "registered_subscriber_count": (
+        'sum(fivegs_amffunction_rm_registeredsubnbr{job="amf"})'
+    ),
+    "smf_session_count": 'sum(fivegs_smffunction_sm_sessionnbr{job="smf"})',
+    "upf_session_count": 'sum(fivegs_upffunction_upf_sessionnbr{job="upf"})',
+    "qos_flow_count": 'sum(fivegs_upffunction_upf_qosflows{job="upf"})',
+    "pfcp_session_count": 'sum(pfcp_sessions_active{job="smf"})',
+    "n3_in_packet_count": 'sum(fivegs_ep_n3_gtp_indatapktn3upf{job="upf"})',
+    "n3_out_packet_count": 'sum(fivegs_ep_n3_gtp_outdatapktn3upf{job="upf"})',
+}
+
+ANSI_ESCAPE = re.compile(r"\x1b(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+IPV4_PATTERN = re.compile(r"\binet\s+(\d{1,3}(?:\.\d{1,3}){3})/")
+PACKET_LOSS_PATTERN = re.compile(r"(\d+(?:\.\d+)?)%\s+packet loss")
+RTT_PATTERN = re.compile(
+    r"(?:round-trip|rtt)[^=]*=\s*"
+    r"(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)/"
+)
+
+CommandRunner = Callable[
+    [Sequence[str], float], subprocess.CompletedProcess[str]
+]
+
+
+@dataclass(frozen=True)
+class PingResult:
+    loss_pct: float | None
+    average_ms: float | None
+
+
+@dataclass(frozen=True)
+class Virtual5GKpiSnapshot:
+    timestamp: str
+    source_system: str
+    environment: str
+    measurement_type: str
+    scientific_scope: str
+    quality_status: str
+    quality_score: int
+    running_container_count: int
+    expected_container_count: int
+    core_running_count: int
+    core_expected_count: int
+    prometheus_targets_up: int
+    prometheus_targets_expected: int
+    gnb_count: int | None
+    ran_ue_count: int | None
+    amf_session_count: int | None
+    registered_subscriber_count: int | None
+    smf_session_count: int | None
+    upf_session_count: int | None
+    qos_flow_count: int | None
+    pfcp_session_count: int | None
+    n3_in_packet_count: int | None
+    n3_out_packet_count: int | None
+    gnb_log_connected: bool
+    ue_log_registered: bool
+    ue_log_pdu_session: bool
+    ue_ipv4: str | None
+    ue_tunnel_rx_bytes: int | None
+    ue_tunnel_tx_bytes: int | None
+    ue_tunnel_rx_packets: int | None
+    ue_tunnel_tx_packets: int | None
+    gateway_ping_loss_pct: float | None
+    gateway_ping_average_ms: float | None
+    internet_ping_loss_pct: float | None
+    internet_ping_average_ms: float | None
+    warnings: tuple[str, ...]
+    evidence_sources: tuple[str, ...]
+    metric_provenance: dict[str, str]
+
+    def model_dump(self) -> dict:
+        return asdict(self)
+
+
+def _default_runner(
+    args: Sequence[str], timeout_seconds: float
+) -> subprocess.CompletedProcess[str]:
+    creation_flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    return subprocess.run(
+        list(args),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout_seconds,
+        check=False,
+        creationflags=creation_flags,
+    )
+
+
+def _combined_output(result: subprocess.CompletedProcess[str]) -> str:
+    return ANSI_ESCAPE.sub("", "\n".join((result.stdout or "", result.stderr or "")))
+
+
+def _latest_event_is_success(
+    log_text: str,
+    success_marker: str,
+    failure_markers: Sequence[str],
+) -> bool:
+    success_position = log_text.rfind(success_marker)
+    failure_position = max(
+        (log_text.rfind(marker) for marker in failure_markers),
+        default=-1,
+    )
+    return success_position >= 0 and success_position > failure_position
+
+
+def _parse_ping(output: str) -> PingResult:
+    loss_match = PACKET_LOSS_PATTERN.search(output)
+    rtt_match = RTT_PATTERN.search(output)
+    return PingResult(
+        loss_pct=float(loss_match.group(1)) if loss_match else None,
+        average_ms=float(rtt_match.group(2)) if rtt_match else None,
+    )
+
+
+def _as_count(value: float | None) -> int | None:
+    return int(round(value)) if value is not None else None
+
+
+class PrometheusClient:
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        timeout_seconds: float = 5.0,
+        session: requests.Session | None = None,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.timeout_seconds = timeout_seconds
+        self.session = session or requests.Session()
+
+    def query_scalar(self, query: str) -> float | None:
+        response = self.session.get(
+            f"{self.base_url}/api/v1/query",
+            params={"query": query},
+            timeout=self.timeout_seconds,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if payload.get("status") != "success":
+            raise ValueError(f"Prometheus query failed: {payload.get('error', 'unknown')}")
+        results = payload.get("data", {}).get("result", [])
+        if not results:
+            return None
+        return float(results[0]["value"][1])
+
+    def healthy_target_jobs(self) -> set[str]:
+        response = self.session.get(
+            f"{self.base_url}/api/v1/targets",
+            timeout=self.timeout_seconds,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if payload.get("status") != "success":
+            raise ValueError("Prometheus target query failed")
+        targets = payload.get("data", {}).get("activeTargets", [])
+        return {
+            str(target.get("labels", {}).get("job"))
+            for target in targets
+            if target.get("health") == "up" and target.get("labels", {}).get("job")
+        }
+
+
+class Virtual5GKpiCollector:
+    def __init__(
+        self,
+        *,
+        prometheus_url: str | None = None,
+        runner: CommandRunner | None = None,
+        prometheus_client: PrometheusClient | None = None,
+        command_timeout_seconds: float = 10.0,
+    ) -> None:
+        selected_url = prometheus_url or os.getenv(
+            "AI5G_PROMETHEUS_URL", "http://127.0.0.1:9090"
+        )
+        self.runner = runner or _default_runner
+        self.prometheus = prometheus_client or PrometheusClient(selected_url)
+        self.command_timeout_seconds = command_timeout_seconds
+
+    def _run(
+        self,
+        args: Sequence[str],
+        warnings: list[str],
+        label: str,
+        *,
+        warn_on_nonzero: bool = True,
+    ) -> subprocess.CompletedProcess[str] | None:
+        try:
+            result = self.runner(args, self.command_timeout_seconds)
+        except (OSError, subprocess.SubprocessError) as error:
+            warnings.append(f"{label} unavailable: {error}")
+            return None
+        if warn_on_nonzero and result.returncode != 0:
+            detail = _combined_output(result).strip().splitlines()
+            suffix = f": {detail[-1]}" if detail else ""
+            warnings.append(f"{label} failed{suffix}")
+        return result
+
+    def _running_containers(self, warnings: list[str]) -> set[str]:
+        result = self._run(
+            ["docker", "ps", "--format", "{{.Names}}"],
+            warnings,
+            "Docker container inventory",
+        )
+        if result is None or result.returncode != 0:
+            return set()
+        return {line.strip() for line in result.stdout.splitlines() if line.strip()}
+
+    def _container_logs(
+        self, container: str, warnings: list[str], tail: int = 300
+    ) -> str:
+        result = self._run(
+            ["docker", "logs", "--tail", str(tail), container],
+            warnings,
+            f"{container} logs",
+        )
+        return _combined_output(result) if result is not None else ""
+
+    def _ue_ipv4(self, warnings: list[str]) -> str | None:
+        result = self._run(
+            ["docker", "exec", "nr_ue", "ip", "-o", "-4", "addr", "show", "dev", "uesimtun0"],
+            warnings,
+            "UE tunnel address",
+        )
+        if result is None or result.returncode != 0:
+            return None
+        match = IPV4_PATTERN.search(_combined_output(result))
+        return match.group(1) if match else None
+
+    def _ue_tunnel_counters(self, warnings: list[str]) -> dict[str, int | None]:
+        counter_names = ("rx_bytes", "tx_bytes", "rx_packets", "tx_packets")
+        paths = [
+            f"/sys/class/net/uesimtun0/statistics/{name}" for name in counter_names
+        ]
+        result = self._run(
+            ["docker", "exec", "nr_ue", "cat", *paths],
+            warnings,
+            "UE tunnel counters",
+        )
+        if result is None or result.returncode != 0:
+            return {name: None for name in counter_names}
+        values = [
+            int(line.strip())
+            for line in result.stdout.splitlines()
+            if line.strip().isdigit()
+        ]
+        if len(values) != len(counter_names):
+            warnings.append("UE tunnel counters returned an unexpected format")
+            return {name: None for name in counter_names}
+        return dict(zip(counter_names, values, strict=True))
+
+    def _ping(
+        self, destination: str, warnings: list[str], label: str
+    ) -> PingResult:
+        result = self._run(
+            [
+                "docker",
+                "exec",
+                "nr_ue",
+                "ping",
+                "-I",
+                "uesimtun0",
+                "-c",
+                "3",
+                "-W",
+                "3",
+                destination,
+            ],
+            warnings,
+            label,
+            warn_on_nonzero=False,
+        )
+        if result is None:
+            return PingResult(None, None)
+        parsed = _parse_ping(_combined_output(result))
+        if parsed.loss_pct is None:
+            warnings.append(f"{label} returned no parseable packet-loss value")
+        return parsed
+
+    def collect(self) -> Virtual5GKpiSnapshot:
+        warnings: list[str] = []
+        running = self._running_containers(warnings)
+        core_running = len(set(CORE_CONTAINERS) & running)
+        all_running = len(set(EXPECTED_CONTAINERS) & running)
+
+        if core_running != len(CORE_CONTAINERS):
+            missing = sorted(set(CORE_CONTAINERS) - running)
+            warnings.append(f"Open5GS core containers missing: {', '.join(missing)}")
+        missing_access = sorted(set(ACCESS_CONTAINERS) - running)
+        if missing_access:
+            warnings.append(f"UERANSIM containers missing: {', '.join(missing_access)}")
+
+        metric_values: dict[str, float | None] = {}
+        metric_errors: list[str] = []
+        for field, query in PROMETHEUS_QUERIES.items():
+            try:
+                metric_values[field] = self.prometheus.query_scalar(query)
+            except (requests.RequestException, KeyError, TypeError, ValueError) as error:
+                metric_values[field] = None
+                metric_errors.append(f"{field}: {error}")
+        if metric_errors:
+            warnings.append(
+                f"{len(metric_errors)} Prometheus metric queries failed; "
+                f"first error: {metric_errors[0]}"
+            )
+
+        try:
+            healthy_jobs = self.prometheus.healthy_target_jobs()
+        except (requests.RequestException, KeyError, TypeError, ValueError) as error:
+            healthy_jobs = set()
+            warnings.append(f"Prometheus target health unavailable: {error}")
+        required_jobs_up = len(set(REQUIRED_PROMETHEUS_JOBS) & healthy_jobs)
+        if required_jobs_up != len(REQUIRED_PROMETHEUS_JOBS):
+            missing_jobs = sorted(set(REQUIRED_PROMETHEUS_JOBS) - healthy_jobs)
+            warnings.append(f"Prometheus targets not healthy: {', '.join(missing_jobs)}")
+
+        gnb_log = self._container_logs("nr_gnb", warnings) if "nr_gnb" in running else ""
+        ue_log = self._container_logs("nr_ue", warnings) if "nr_ue" in running else ""
+        gnb_log_connected = _latest_event_is_success(
+            gnb_log,
+            "NG Setup procedure is successful",
+            ("SCTP association setup failure", "NG Setup failure"),
+        )
+        ue_log_registered = _latest_event_is_success(
+            ue_log,
+            "Initial Registration is successful",
+            ("Registration reject", "PLMN selection failure", "Radio link failure"),
+        )
+        ue_log_pdu_session = _latest_event_is_success(
+            ue_log,
+            "PDU Session establishment is successful",
+            ("PDU Session establishment reject", "PDU Session release"),
+        )
+
+        ue_ipv4 = self._ue_ipv4(warnings) if "nr_ue" in running else None
+        tunnel = (
+            self._ue_tunnel_counters(warnings)
+            if "nr_ue" in running
+            else {name: None for name in ("rx_bytes", "tx_bytes", "rx_packets", "tx_packets")}
+        )
+        gateway_ping = (
+            self._ping("192.168.100.1", warnings, "5G gateway ping")
+            if ue_ipv4
+            else PingResult(None, None)
+        )
+        internet_ping = (
+            self._ping("8.8.8.8", warnings, "Internet ping")
+            if ue_ipv4
+            else PingResult(None, None)
+        )
+
+        counts = {name: _as_count(value) for name, value in metric_values.items()}
+        tunnel_packets = (tunnel["rx_packets"] or 0) + (tunnel["tx_packets"] or 0)
+        n3_packets = (counts["n3_in_packet_count"] or 0) + (
+            counts["n3_out_packet_count"] or 0
+        )
+        if tunnel_packets > 0 and n3_packets == 0:
+            warnings.append(
+                "Open5GS N3 exporter counters are zero while the UE TUN interface "
+                "contains traffic; use TUN counters and ping as data-plane evidence"
+            )
+
+        score = 0
+        score += 20 if core_running == len(CORE_CONTAINERS) else 0
+        score += 10 if not missing_access else 0
+        score += 10 if required_jobs_up == len(REQUIRED_PROMETHEUS_JOBS) else 0
+        score += 10 if (counts["gnb_count"] or 0) >= 1 else 0
+        score += 15 if (
+            (counts["ran_ue_count"] or 0) >= 1
+            and (counts["registered_subscriber_count"] or 0) >= 1
+        ) else 0
+        score += 15 if (
+            (counts["smf_session_count"] or 0) >= 1
+            and (counts["upf_session_count"] or 0) >= 1
+        ) else 0
+        score += 5 if ue_ipv4 else 0
+        score += 10 if gateway_ping.loss_pct == 0 else 0
+        score += 5 if (
+            internet_ping.loss_pct is not None and internet_ping.loss_pct < 100
+        ) else 0
+
+        if score < 60:
+            quality_status = "error"
+        elif score < 100 or warnings:
+            quality_status = "warning"
+        else:
+            quality_status = "healthy"
+
+        provenance = {
+            "container_state": "docker ps",
+            "control_plane": "Open5GS Prometheus exporters",
+            "registration_evidence": "UERANSIM nr_ue/nr_gnb runtime logs",
+            "data_plane_counters": "nr_ue uesimtun0 Linux sysfs",
+            "data_plane_reachability": "ICMP probes through uesimtun0",
+        }
+        return Virtual5GKpiSnapshot(
+            timestamp=datetime.now().astimezone().isoformat(),
+            source_system="Open5GS + UERANSIM",
+            environment="virtual_5g_sa",
+            measurement_type="runtime_observation",
+            scientific_scope=(
+                "Observed values from a virtual 5G SA protocol lab; not commercial "
+                "network PM data and not RF/PHY measurements."
+            ),
+            quality_status=quality_status,
+            quality_score=score,
+            running_container_count=all_running,
+            expected_container_count=len(EXPECTED_CONTAINERS),
+            core_running_count=core_running,
+            core_expected_count=len(CORE_CONTAINERS),
+            prometheus_targets_up=required_jobs_up,
+            prometheus_targets_expected=len(REQUIRED_PROMETHEUS_JOBS),
+            gnb_count=counts["gnb_count"],
+            ran_ue_count=counts["ran_ue_count"],
+            amf_session_count=counts["amf_session_count"],
+            registered_subscriber_count=counts["registered_subscriber_count"],
+            smf_session_count=counts["smf_session_count"],
+            upf_session_count=counts["upf_session_count"],
+            qos_flow_count=counts["qos_flow_count"],
+            pfcp_session_count=counts["pfcp_session_count"],
+            n3_in_packet_count=counts["n3_in_packet_count"],
+            n3_out_packet_count=counts["n3_out_packet_count"],
+            gnb_log_connected=gnb_log_connected,
+            ue_log_registered=ue_log_registered,
+            ue_log_pdu_session=ue_log_pdu_session,
+            ue_ipv4=ue_ipv4,
+            ue_tunnel_rx_bytes=tunnel["rx_bytes"],
+            ue_tunnel_tx_bytes=tunnel["tx_bytes"],
+            ue_tunnel_rx_packets=tunnel["rx_packets"],
+            ue_tunnel_tx_packets=tunnel["tx_packets"],
+            gateway_ping_loss_pct=gateway_ping.loss_pct,
+            gateway_ping_average_ms=gateway_ping.average_ms,
+            internet_ping_loss_pct=internet_ping.loss_pct,
+            internet_ping_average_ms=internet_ping.average_ms,
+            warnings=tuple(dict.fromkeys(warnings)),
+            evidence_sources=tuple(provenance.values()),
+            metric_provenance=provenance,
+        )
+
+
+def _csv_record(snapshot: Virtual5GKpiSnapshot) -> dict:
+    record = snapshot.model_dump()
+    for field in ("warnings", "evidence_sources", "metric_provenance"):
+        record[field] = json.dumps(record[field], ensure_ascii=False, sort_keys=True)
+    return record
+
+
+def persist_snapshot(
+    snapshot: Virtual5GKpiSnapshot,
+    *,
+    csv_path: str | Path = OUTPUT_PATH,
+    summary_path: str | Path = SUMMARY_PATH,
+) -> tuple[Path, Path]:
+    csv_target = Path(csv_path)
+    summary_target = Path(summary_path)
+    csv_target.parent.mkdir(parents=True, exist_ok=True)
+    summary_target.parent.mkdir(parents=True, exist_ok=True)
+
+    record = _csv_record(snapshot)
+    if csv_target.exists() and csv_target.stat().st_size:
+        with csv_target.open("r", encoding="utf-8", newline="") as handle:
+            existing_header = next(csv.reader(handle), [])
+        if existing_header != list(record):
+            raise ValueError(
+                "Existing virtual 5G KPI CSV schema differs from the current collector"
+            )
+
+    write_header = not csv_target.exists() or csv_target.stat().st_size == 0
+    with csv_target.open("a", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(record))
+        if write_header:
+            writer.writeheader()
+        writer.writerow(record)
+
+    summary = {
+        "schema_version": "1.0",
+        "updated_at": snapshot.timestamp,
+        "csv_path": str(csv_target.resolve()),
+        "latest": snapshot.model_dump(),
+    }
+    temporary = summary_target.with_suffix(f"{summary_target.suffix}.tmp")
+    temporary.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    temporary.replace(summary_target)
+    return csv_target, summary_target
+
+
+def collect_and_persist(
+    *,
+    collector: Virtual5GKpiCollector | None = None,
+    csv_path: str | Path = OUTPUT_PATH,
+    summary_path: str | Path = SUMMARY_PATH,
+) -> Virtual5GKpiSnapshot:
+    snapshot = (collector or Virtual5GKpiCollector()).collect()
+    persist_snapshot(snapshot, csv_path=csv_path, summary_path=summary_path)
+    return snapshot

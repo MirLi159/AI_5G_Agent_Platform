@@ -1,0 +1,439 @@
+{
+  "schema_version": "1.1",
+  "created_at": "2026-07-21T01:08:21.206561+08:00",
+  "detector": "virtual_lab_transparent_rules_v2_phy",
+  "calibration_samples": 1,
+  "eligible_samples": 44,
+  "class_coverage": {
+    "normal": true,
+    "fault": true
+  },
+  "confusion_matrix": {
+    "tp": 24,
+    "fp": 0,
+    "fn": 18,
+    "tn": 2
+  },
+  "metrics": {
+    "precision": 1.0,
+    "recall": 0.571429,
+    "f1": 0.727273,
+    "accuracy": 0.590909
+  },
+  "metric_confidence_intervals_95": {
+    "precision_wilson": [
+      0.862024,
+      1.0
+    ],
+    "recall_wilson": [
+      0.422062,
+      0.708823
+    ],
+    "accuracy_wilson": [
+      0.444098,
+      0.723121
+    ]
+  },
+  "thresholds": {
+    "gateway_ping_loss_pct": 5.0,
+    "gateway_ping_average_ms": 86.691,
+    "quality_score_min": 90.0,
+    "pusch_snr_db_min": 39.823001861572266,
+    "pusch_rsrp_db_min": null,
+    "ue_sinr_db_min": null,
+    "ue_rsrp_dbm_min": null,
+    "cqi_min": 12.0,
+    "dl_mcs_min": 22.0,
+    "ul_mcs_min": 24.0,
+    "dl_bler_max": 0.05,
+    "ul_bler_max": 0.05
+  },
+  "per_scenario": {
+    "normal": {
+      "label_zh": "正常基线",
+      "samples": 2,
+      "predicted_anomalies": 0,
+      "detection_rate": 0.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.0,
+        0.65762
+      ]
+    },
+    "weak_coverage": {
+      "label_zh": "弱覆盖",
+      "samples": 9,
+      "predicted_anomalies": 6,
+      "detection_rate": 0.666667,
+      "experiment_runs": 3,
+      "run_detection_rate_mean": 0.666667,
+      "run_detection_rate_stdev": 0.57735,
+      "pooled_detection_rate_wilson_95": [
+        0.354202,
+        0.879416
+      ]
+    },
+    "high_noise": {
+      "label_zh": "高噪声",
+      "samples": 6,
+      "predicted_anomalies": 6,
+      "detection_rate": 1.0,
+      "experiment_runs": 3,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": 0.0,
+      "pooled_detection_rate_wilson_95": [
+        0.609666,
+        1.0
+      ]
+    },
+    "narrowband_interference": {
+      "label_zh": "窄带干扰",
+      "samples": 9,
+      "predicted_anomalies": 0,
+      "detection_rate": 0.0,
+      "experiment_runs": 3,
+      "run_detection_rate_mean": 0.0,
+      "run_detection_rate_stdev": 0.0,
+      "pooled_detection_rate_wilson_95": [
+        0.0,
+        0.299145
+      ]
+    },
+    "wideband_interference": {
+      "label_zh": "宽带干扰",
+      "samples": 9,
+      "predicted_anomalies": 7,
+      "detection_rate": 0.777778,
+      "experiment_runs": 3,
+      "run_detection_rate_mean": 0.777778,
+      "run_detection_rate_stdev": 0.3849,
+      "pooled_detection_rate_wilson_95": [
+        0.452589,
+        0.936775
+      ]
+    },
+    "burst_interference": {
+      "label_zh": "突发干扰",
+      "samples": 9,
+      "predicted_anomalies": 5,
+      "detection_rate": 0.555556,
+      "experiment_runs": 3,
+      "run_detection_rate_mean": 0.555556,
+      "run_detection_rate_stdev": 0.19245,
+      "pooled_detection_rate_wilson_95": [
+        0.266651,
+        0.811221
+      ]
+    }
+  },
+  "per_severity": {
+    "burst_interference:high": {
+      "scenario": "burst_interference",
+      "label_zh": "突发干扰",
+      "severity": "high",
+      "samples": 3,
+      "predicted_anomalies": 2,
+      "detection_rate": 0.666667,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.666667,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.20766,
+        0.938508
+      ]
+    },
+    "burst_interference:low": {
+      "scenario": "burst_interference",
+      "label_zh": "突发干扰",
+      "severity": "low",
+      "samples": 3,
+      "predicted_anomalies": 1,
+      "detection_rate": 0.333333,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.333333,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.061492,
+        0.79234
+      ]
+    },
+    "burst_interference:medium": {
+      "scenario": "burst_interference",
+      "label_zh": "突发干扰",
+      "severity": "medium",
+      "samples": 3,
+      "predicted_anomalies": 2,
+      "detection_rate": 0.666667,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.666667,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.20766,
+        0.938508
+      ]
+    },
+    "high_noise:high": {
+      "scenario": "high_noise",
+      "label_zh": "高噪声",
+      "severity": "high",
+      "samples": 2,
+      "predicted_anomalies": 2,
+      "detection_rate": 1.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.34238,
+        1.0
+      ]
+    },
+    "high_noise:low": {
+      "scenario": "high_noise",
+      "label_zh": "高噪声",
+      "severity": "low",
+      "samples": 2,
+      "predicted_anomalies": 2,
+      "detection_rate": 1.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.34238,
+        1.0
+      ]
+    },
+    "high_noise:medium": {
+      "scenario": "high_noise",
+      "label_zh": "高噪声",
+      "severity": "medium",
+      "samples": 2,
+      "predicted_anomalies": 2,
+      "detection_rate": 1.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.34238,
+        1.0
+      ]
+    },
+    "narrowband_interference:high": {
+      "scenario": "narrowband_interference",
+      "label_zh": "窄带干扰",
+      "severity": "high",
+      "samples": 3,
+      "predicted_anomalies": 0,
+      "detection_rate": 0.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.0,
+        0.561497
+      ]
+    },
+    "narrowband_interference:low": {
+      "scenario": "narrowband_interference",
+      "label_zh": "窄带干扰",
+      "severity": "low",
+      "samples": 3,
+      "predicted_anomalies": 0,
+      "detection_rate": 0.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.0,
+        0.561497
+      ]
+    },
+    "narrowband_interference:medium": {
+      "scenario": "narrowband_interference",
+      "label_zh": "窄带干扰",
+      "severity": "medium",
+      "samples": 3,
+      "predicted_anomalies": 0,
+      "detection_rate": 0.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.0,
+        0.561497
+      ]
+    },
+    "normal:baseline": {
+      "scenario": "normal",
+      "label_zh": "正常基线",
+      "severity": "baseline",
+      "samples": 2,
+      "predicted_anomalies": 0,
+      "detection_rate": 0.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.0,
+        0.65762
+      ]
+    },
+    "weak_coverage:high": {
+      "scenario": "weak_coverage",
+      "label_zh": "弱覆盖",
+      "severity": "high",
+      "samples": 3,
+      "predicted_anomalies": 3,
+      "detection_rate": 1.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.438503,
+        1.0
+      ]
+    },
+    "weak_coverage:low": {
+      "scenario": "weak_coverage",
+      "label_zh": "弱覆盖",
+      "severity": "low",
+      "samples": 3,
+      "predicted_anomalies": 0,
+      "detection_rate": 0.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.0,
+        0.561497
+      ]
+    },
+    "weak_coverage:medium": {
+      "scenario": "weak_coverage",
+      "label_zh": "弱覆盖",
+      "severity": "medium",
+      "samples": 3,
+      "predicted_anomalies": 3,
+      "detection_rate": 1.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.438503,
+        1.0
+      ]
+    },
+    "wideband_interference:high": {
+      "scenario": "wideband_interference",
+      "label_zh": "宽带干扰",
+      "severity": "high",
+      "samples": 3,
+      "predicted_anomalies": 3,
+      "detection_rate": 1.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.438503,
+        1.0
+      ]
+    },
+    "wideband_interference:low": {
+      "scenario": "wideband_interference",
+      "label_zh": "宽带干扰",
+      "severity": "low",
+      "samples": 3,
+      "predicted_anomalies": 1,
+      "detection_rate": 0.333333,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 0.333333,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.061492,
+        0.79234
+      ]
+    },
+    "wideband_interference:medium": {
+      "scenario": "wideband_interference",
+      "label_zh": "宽带干扰",
+      "severity": "medium",
+      "samples": 3,
+      "predicted_anomalies": 3,
+      "detection_rate": 1.0,
+      "experiment_runs": 1,
+      "run_detection_rate_mean": 1.0,
+      "run_detection_rate_stdev": null,
+      "pooled_detection_rate_wilson_95": [
+        0.438503,
+        1.0
+      ]
+    }
+  },
+  "campaign_summary": {
+    "campaign_count": 1,
+    "experiment_count": 16,
+    "repetitions": [
+      1
+    ]
+  },
+  "limitations": [
+    "Metrics validate a transparent virtual-lab rule detector, not models A/B1/B2.",
+    "Injected labels are controlled experimental ground truth, not commercial alarms.",
+    "The earliest half of eligible normal windows calibrates thresholds and is excluded from scoring."
+  ],
+  "agent_interpretation": {
+    "conclusion": "虚拟实验检测器能够发现部分故障，但仍存在明显漏报或误报。",
+    "confidence": 0.55,
+    "evidence": [
+      "TP=24, FP=0, FN=18, TN=2",
+      "Precision=1.0, Recall=0.571429, F1=0.727273"
+    ],
+    "recommended_checks": [
+      "核对故障开始和结束过渡区，避免将切换瞬间用于评分。",
+      "检查丢包、RTT、注册、PDU 会话与容器状态证据是否完整。",
+      "优先补充或调参场景：弱覆盖、窄带干扰、宽带干扰、突发干扰"
+    ],
+    "boundary": "This interpretation is limited to controlled virtual experiments and must not be presented as commercial-network fault accuracy."
+  },
+  "evaluation_scope": {
+    "campaign_id": "campaign-final-v17-20260721",
+    "source_rows": 179,
+    "evaluated_rows": 61
+  },
+  "alignment_quality": {
+    "schema_version": "1.0",
+    "created_at": "2026-07-21T01:08:21.168708+08:00",
+    "quality_status": "ok",
+    "source_kpi_rows": 182,
+    "valid_timestamp_rows": 182,
+    "missing_timestamp_rows": 0,
+    "invalid_timestamp_rows": 0,
+    "duplicate_timestamp_rows": 0,
+    "source_order_regressions": 0,
+    "completed_experiment_intervals": 45,
+    "excluded_incomplete_experiments": 1,
+    "invalid_experiment_intervals": 0,
+    "overlapping_interval_pairs": 0,
+    "ambiguous_interval_rows": 0,
+    "outside_experiment_rows": 3,
+    "transition_guard_excluded_rows": 45,
+    "eligible_rows": 134,
+    "eligible_rows_per_scenario": {
+      "normal": 26,
+      "weak_coverage": 33,
+      "high_noise": 27,
+      "narrowband_interference": 19,
+      "wideband_interference": 14,
+      "burst_interference": 15
+    },
+    "transition_guard_seconds": 2.0,
+    "sampling_gap_seconds": {
+      "median": 3.570451,
+      "p95": 156.869588,
+      "max": 84614.109216
+    },
+    "warnings": [],
+    "scientific_boundary": "Only completed, non-overlapping controlled experiment intervals may create labels."
+  }
+}
